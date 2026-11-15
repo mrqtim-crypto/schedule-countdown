@@ -580,7 +580,6 @@
     <footer style="margin-top: 3rem; text-align: center; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 1.5rem; line-height: 1.8;">
       <div style="font-weight: 600; color: #64748b;">🔒 本頁為專屬流程分享・僅顯示此場活動之排程資訊</div>
       <div>Mr.Q photography 專業婚禮攝影紀實 ｜ 依時序精準呈現</div>
-      <div id="sharedAdminLink" style="margin-top: 0.5rem;"></div>
     </footer>
   </div>
 
@@ -2018,7 +2017,6 @@
       const mainDashboard = document.getElementById("mainDashboard");
       const sharedView = document.getElementById("sharedEventView");
       const sharedBody = document.getElementById("sharedEventBody");
-      const adminLink = document.getElementById("sharedAdminLink");
 
       if (lockScreen) lockScreen.style.display = "none";
       if (mainDashboard) mainDashboard.classList.add("hidden");
@@ -2207,11 +2205,6 @@
       // 啟動專屬實時倒數計時
       const targetTimeStr = event.startDate || (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00")));
       startSharedCountdownTicker(targetTimeStr);
-
-      // 若裝置本身已記住管理員登入，於底部顯示切換連結
-      if (adminLink && localStorage.getItem(STORAGE_KEY) === AUTH_HASH) {
-        adminLink.innerHTML = `<a href="./" style="font-size: 0.75rem; color: #6366f1; text-decoration: underline; font-weight: 600;">切換回完整管理看板 ➔</a>`;
-      }
     }
 
     // 一鍵分享核心函數 (產生免密碼專屬分享連結，僅分享該場活動資訊)
