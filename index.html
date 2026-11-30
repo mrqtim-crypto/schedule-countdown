@@ -777,7 +777,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v7";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v8";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -862,13 +862,13 @@
       },
       {
         id: "bousrh0aubg3rbogbqh0h9lctk",
-        title: "登山 武陵四秀 (山屋如果有抽中,12/14要請假)",
+        title: "登山 武陵四秀 (池有山・品田山)",
         category: "旅行",
         type: "travel",
-        startDate: "2026-12-12T00:00:00",
-        endDate: "2026-12-15T00:00:00",
-        dateString: "2026/12/12 – 12/14 (跨日)",
-        location: "武陵四秀",
+        startDate: "2026-12-06T00:00:00",
+        endDate: "2026-12-09T00:00:00",
+        dateString: "2026/12/06 – 12/08 (跨日)",
+        location: "武陵農場 / 池有山 / 品田山 / 新達山屋",
         calLink: "https://calendar.google.com/calendar/r/eventedit/bousrh0aubg3rbogbqh0h9lctk"
       },
       {
@@ -1315,8 +1315,14 @@
             let startDate = ev.startDate;
             let dateString = ev.dateString;
 
-            // 針對已有客製詳細流程之拍攝工作，保留攝影師開工精確倒數時辰
-            if (ev.id === "eu7j2h0md9eqfhv9bclndk816s" || (title.includes("訂婚") && (title.includes("台中") || title.includes("林皇宮")))) {
+            // 針對已有客製詳細流程之拍攝工作與登山行程，保留精確排程
+            if (ev.id === "bousrh0aubg3rbogbqh0h9lctk" || title.includes("武陵四秀") || (title.includes("武陵") && title.includes("登山"))) {
+              startDate = "2026-12-06T00:00:00";
+              dateString = "2026/12/06 – 12/08 (跨日)";
+              ev.endDate = "2026-12-09T00:00:00";
+              ev.title = "登山 武陵四秀 (池有山・品田山)";
+              ev.location = "武陵農場 / 池有山 / 品田山 / 新達山屋";
+            } else if (ev.id === "eu7j2h0md9eqfhv9bclndk816s" || (title.includes("訂婚") && (title.includes("台中") || title.includes("林皇宮")))) {
               startDate = "2026-12-20T06:20:00";
               dateString = "2026/12/20 (日) 06:20 拍攝開工";
             } else if (ev.id === "hosp9mmqthtqtldpru7gqsoqqk" || title.includes("靜心同學會") || title.includes("大院子")) {
@@ -1798,6 +1804,61 @@
           { id: "rd_1219_chk_04", text: "<strong>12:00 用餐互動拍攝：</strong>自然桌邊交流抓拍、餐點美拍、致詞互動。" },
           { id: "rd_1219_chk_05", text: "<strong>14:00 庭院大合照：</strong>於老屋日式庭園前集合全體大合影與分組留念。" }
         ]
+      },
+
+      // 12/6-8 登山 武陵四秀 (池有山・品田山・新達山屋)
+      "bousrh0aubg3rbogbqh0h9lctk": {
+        type: "travel",
+        badge: "🏔️ 高山百岳登山規劃",
+        theme: "sky",
+        title: "武陵四秀（池有山・品田山）3天2夜詳細登山行程",
+        subtitle: "🌲 12/6 武陵農場先休 ｜ 12/7 D1 池有山・新達山屋 ｜ 12/8 D2 品田山・賦歸",
+        meta: [
+          { label: "活動日程", value: "2026/12/06 (日) ～ 12/08 (二) 共 3 天 2 夜" },
+          { label: "百岳目標", value: "池有山（標高 3,303m / 百岳 #52）、品田山（標高 3,524m / 百岳 #24，十峻之一）" },
+          { label: "住宿地點", value: "12/6 武陵農場休憩整裝 ｜ 12/7 新達山屋入住過夜" },
+          { label: "步程係數", value: "以上河 1.0 倍腳程規劃（已納入休息、吃飯、整裝、拍照與排隊緩衝）" },
+          { label: "安全裝備", value: "頭燈（備用電池）、防滑攀岩手套（品田 V 斷繩索）、護膝、登山杖、保暖防寒、雨具" }
+        ],
+        timeline: [
+          { time: "12/06 (日)", title: "前置日：抵達武陵農場休息整裝", desc: "提前抵達武陵農場休息適應高度，整理重裝與輕裝攻頂包，確認糧食、瓦斯、保暖衣物與頭燈裝備正常，早點就寢儲備體力。", dot: "gold" },
+          { time: "12/07 07:00", title: "D1：武陵山莊起登", desc: "<strong>從武陵山莊出發</strong>，踢 3.5K 水泥林道緩步上升熱身。（若重裝較吃力或腳程偏慢，建議提早至 06:30 出發）", highlight: true, dot: "sky" },
+          { time: "12/07 08:10", title: "抵達 3.5K 池有山登山口", desc: "休息整裝 15 分鐘，吃高熱量點心、補充水分，調整登山杖與背包配重。" },
+          { time: "12/07 08:25", title: "進入防火巷陡上", desc: "進入原始林防火巷陡上路段，海拔上升約 1,200m，為<strong>此行體能消耗最大的考驗路段</strong>，調整呼吸與跨步節奏穩定爬升。" },
+          { time: "12/07 13:15", title: "抵達 三叉營地（大休）", desc: "含沿途喘息小休，在此吃午餐乾糧、<strong>大休 25 分鐘</strong>恢復體力。" },
+          { time: "12/07 13:40", title: "出發前往池有石瀑登山口", desc: "順著稜線路徑前往石瀑岔路口。" },
+          { time: "12/07 13:45", title: "抵達 池有山石瀑登山口", desc: "<strong>下大背包換輕裝攻頂包</strong>，準備攻頂池有山。" },
+          { time: "12/07 14:15", title: "登頂 池有山（百岳 #52）⛰️", desc: "<strong>登頂池有山（海拔 3,303m）</strong>！欣賞三六九山莊與聖稜線雄偉風光，山頂拍照休息 20 分鐘。", highlight: true, dot: "sky" },
+          { time: "12/07 14:35", title: "下撤返回石瀑登山口", desc: "原路小心踏點石瀑下撤。" },
+          { time: "12/07 14:50", title: "回到石瀑登山口", desc: "背上重裝大背包，休息 10 分鐘，準備前往山屋。" },
+          { time: "12/07 15:00", title: "出發前往新達山屋", desc: "沿著高山草坡與松林步道前進，途經池有名樹拍張留念。" },
+          { time: "12/07 15:50", title: "抵達 新達山屋（D1 宿）🏠", desc: "<strong>天黑前順利抵達新達山屋</strong>！入住整裝、取水炊煮晚餐，補充熱量並早點休息。（D1 總耗時約 8 小時 50 分）", highlight: true, dot: "rose" },
+          { time: "12/08 04:00", title: "D2：起床・早餐・攻頂準備", desc: "鬧鐘起床、吃溫暖早餐、整裝換輕裝（務必攜帶頭燈、防滑手套、風雨衣與行動糧水）。" },
+          { time: "12/08 05:00", title: "新達山屋輕裝起登", desc: "<strong>輕裝起登出發！</strong>清晨高山展望佳，前往品田前峰與大斷崖。（若想在山頂看日出，可依季節提早至 03:30～04:00 出發）", highlight: true, dot: "sky" },
+          { time: "12/08 07:10", title: "登頂 品田山（十峻之一・百岳 #24）⛰️", desc: "經過品田前峰 V 型斷崖拉繩垂降與攀爬（預留斷崖排隊時間），<strong>成功登頂品田山（海拔 3,524m）</strong>！欣賞 360 度壯麗聖稜線無敵大景，山頂拍照大休 30 分鐘。", highlight: true, dot: "sky" },
+          { time: "12/08 07:40", title: "離開山頂下撤回山屋", desc: "依序過斷崖拉繩，專注踏點安全下撤回新達山屋。" },
+          { time: "12/08 09:05", title: "返回 新達山屋（大休 45 分）", desc: "回到山屋打包重裝、補充熱食與電解質水分，<strong>大休 45 分鐘</strong>放鬆雙腿。" },
+          { time: "12/08 09:50", title: "重裝離開新達山屋下山", desc: "背上重裝踏上回程，告別新達草原。" },
+          { time: "12/08 10:55", title: "抵達 三叉營地", desc: "經過池有山石瀑岔路，抵達三叉營地<strong>休息 15 分鐘，繫緊鞋帶、戴上護膝</strong>準備長陡下。" },
+          { time: "12/08 11:10", title: "開始陡下防火巷", desc: "開始下切陡峭防火巷，善用登山杖支撐膝蓋，保持重心平穩。" },
+          { time: "12/08 14:20", title: "抵達 3.5K 池有山登山口", desc: "平安順利回到登山口林道，休息 15 分鐘，吃最後點心水份。" },
+          { time: "12/08 14:35", title: "踢水泥林道返回武陵山莊", desc: "沿著 3.5K 緩坡水泥林道踢回山莊。" },
+          { time: "12/08 15:25", title: "回到 武陵山莊（圓滿完登）🎉", desc: "<strong>平安回到武陵山莊！</strong>（D2 總耗時約 10 小時 25 分），避開摸黑下山，於停車場換乾爽衣物、洗漱，開車輕鬆平安賦歸！", highlight: true, dot: "rose" }
+        ],
+        checklist: [
+          { id: "rd_wuling_chk_01", text: "<strong>12/6 武陵農場整裝：</strong>行前檢查頭燈、備用電池、保暖防寒外套、高山雨衣雨褲。" },
+          { id: "rd_wuling_chk_02", text: "<strong>防滑手套準備：</strong>品田 V 型斷崖需雙手拉繩攀登與垂降，務必隨身攜帶防滑手套。" },
+          { id: "rd_wuling_chk_03", text: "<strong>D1 07:00 武陵山莊起登：</strong>踢 3.5K 水泥林道至登山口整裝吃點心。" },
+          { id: "rd_wuling_chk_04", text: "<strong>D1 08:25 陡上防火巷：</strong>爬升約 1,200m，為全程最累段，放慢配速調整呼吸。" },
+          { id: "rd_wuling_chk_05", text: "<strong>D1 13:15 三叉營地大休：</strong>午餐大休 25 分，補足行動糧熱量。" },
+          { id: "rd_wuling_chk_06", text: "<strong>D1 14:15 登頂池有山：</strong>石瀑登山口下重裝輕裝攻頂，拍照休息 20 分。" },
+          { id: "rd_wuling_chk_07", text: "<strong>D1 15:50 新達山屋入住：</strong>天黑前抵達山屋取水炊煮晚餐，早點就寢。" },
+          { id: "rd_wuling_chk_08", text: "<strong>D2 05:00 輕裝起登：</strong>戴頭燈與手套出發品田山，注意斷崖落石與隊伍排隊。" },
+          { id: "rd_wuling_chk_09", text: "<strong>D2 07:10 登頂品田山：</strong>百岳品田山聖稜線美拍，大休 30 分後原路回撤。" },
+          { id: "rd_wuling_chk_10", text: "<strong>D2 09:05 新達山屋整裝：</strong>回山屋補充熱食、打包重裝，休 45 分鐘出發。" },
+          { id: "rd_wuling_chk_11", text: "<strong>D2 10:55 三叉營地穿護膝：</strong>陡下防火巷前調整鞋帶與護膝，保護膝關節。" },
+          { id: "rd_wuling_chk_12", text: "<strong>D2 15:25 回到武陵山莊：</strong>天黑前回到山莊換裝，平安開車返家。" }
+        ]
       }
     };
 
@@ -1812,6 +1873,9 @@
       }
       if (start.includes("2026-11-29") || title.includes("11/29") || title.includes("王萬理") || title.includes("陳奕淳") || title.includes("維多麗亞")) {
         return EVENT_RUNDOWNS["oojkhdud9v7h6fdtqovf3kqvok"];
+      }
+      if (start.includes("2026-12-06") || start.includes("2026-12-07") || start.includes("2026-12-08") || start.includes("2026-12-12") || title.includes("武陵") || title.includes("池有") || title.includes("品田")) {
+        return EVENT_RUNDOWNS["bousrh0aubg3rbogbqh0h9lctk"];
       }
       if (start.includes("2026-12-19") || title.includes("12/19") || title.includes("靜心") || title.includes("大院子")) {
         return EVENT_RUNDOWNS["hosp9mmqthtqtldpru7gqsoqqk"];
@@ -1901,6 +1965,19 @@
     function getRundownByShareKey(shareKey) {
       if (!shareKey) return null;
       const k = String(shareKey).toLowerCase().trim();
+
+      // 12/6-8 武陵四秀 (池有山・品田山・新達山屋)
+      if (k === "1206" || k.includes("1206") || k.includes("wuling") || k === "bousrh0aubg3rbogbqh0h9lctk" || k.includes("武陵") || k.includes("品田") || k.includes("池有")) {
+        return {
+          shareKey: "1206",
+          id: "bousrh0aubg3rbogbqh0h9lctk",
+          rd: EVENT_RUNDOWNS["bousrh0aubg3rbogbqh0h9lctk"],
+          event: EVENTS_DATA.find(e => e.id === "bousrh0aubg3rbogbqh0h9lctk") || {
+            startDate: "2026-12-06T00:00:00",
+            dateString: "2026/12/06 – 12/08 (跨日)"
+          }
+        };
+      }
 
       // 12/20 婚禮流程 (台中林皇宮 文定+迎娶+午宴)
       if (k === "1220" || k.includes("1220") || k === "eu7j2h0md9eqfhv9bclndk816s" || k.includes("林皇宮") || k.includes("林酒店") || k.includes("白珍珠")) {
@@ -2203,7 +2280,7 @@
       updateCheckProgress();
 
       // 啟動專屬實時倒數計時
-      const targetTimeStr = event.startDate || (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00")));
+      const targetTimeStr = event.startDate || (item.id === "bousrh0aubg3rbogbqh0h9lctk" ? "2026-12-06T00:00:00" : (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00"))));
       startSharedCountdownTicker(targetTimeStr);
     }
 
@@ -2212,9 +2289,11 @@
       if (!currentOpenRundown) return;
       const rd = currentOpenRundown;
 
-      // 決定專屬分享短代號 (12/20 ➔ 1220, 12/19 ➔ 1219, 11/29 ➔ 1129, 11/8 ➔ 1108, 或使用 eventId)
-      let shareKey = currentOpenEventId || "1219";
-      if (currentOpenEventId === "eu7j2h0md9eqfhv9bclndk816s" || (rd.title && (rd.title.includes("12/20") || rd.title.includes("林皇宮")))) {
+      // 決定專屬分享短代號 (12/06 ➔ 1206, 12/20 ➔ 1220, 12/19 ➔ 1219, 11/29 ➔ 1129, 11/8 ➔ 1108, 或使用 eventId)
+      let shareKey = currentOpenEventId || "1206";
+      if (currentOpenEventId === "bousrh0aubg3rbogbqh0h9lctk" || (rd.title && (rd.title.includes("武陵") || rd.title.includes("品田") || rd.title.includes("池有")))) {
+        shareKey = "1206";
+      } else if (currentOpenEventId === "eu7j2h0md9eqfhv9bclndk816s" || (rd.title && (rd.title.includes("12/20") || rd.title.includes("林皇宮")))) {
         shareKey = "1220";
       } else if (currentOpenEventId === "hosp9mmqthtqtldpru7gqsoqqk" || (rd.title && (rd.title.includes("靜心") || rd.title.includes("大院子")))) {
         shareKey = "1219";
