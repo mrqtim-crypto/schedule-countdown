@@ -777,7 +777,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v9";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v10";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -921,7 +921,7 @@
 
     // 嘗試從 localStorage 載入先前的快取資料並與最新程式碼智慧校準 (絕不覆蓋最新設定)
     try {
-      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6"].forEach(k => {
+      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
 
@@ -1291,10 +1291,17 @@
         
         const data = await res.json();
         if (data && data.status === "success" && Array.isArray(data.events)) {
-          // 排除生日項目
+          // 排除生日項目，並明確刪除已取消的 12/12-14 行程內容
           const filtered = data.events.filter(ev => {
             const title = (ev.title || "").toLowerCase();
-            return !title.includes("生日");
+            const start = String(ev.startDate || "");
+            const dateStr = String(ev.dateString || "");
+            if (title.includes("生日")) return false;
+            // 刪除 2026/12/12 - 12/14 日曆與卡片內容
+            if (start.includes("2026-12-12") || start.includes("2026-12-13") || start.includes("2026-12-14") || dateStr.includes("12/12")) {
+              return false;
+            }
+            return true;
           });
 
           // 分類規範：僅接案/攝影工作為工作，其餘全為旅行
@@ -1343,6 +1350,18 @@
               type: isWork ? "work" : "travel"
             };
           });
+
+          // 確保 12/4-6 武陵四秀行程必定出現在倒數看板與日曆中（避免被 Google 日曆同步洗掉）
+          const hasWuling = EVENTS_DATA.some(e =>
+            e.id === "bousrh0aubg3rbogbqh0h9lctk" ||
+            (e.title && (e.title.includes("武陵四秀") || e.title.includes("池有山")))
+          );
+          if (!hasWuling) {
+            const wulingDefault = DEFAULT_EVENTS.find(e => e.id === "bousrh0aubg3rbogbqh0h9lctk");
+            if (wulingDefault) {
+              EVENTS_DATA.push(JSON.parse(JSON.stringify(wulingDefault)));
+            }
+          }
 
           // 寫入本機快取供下次秒開
           try {
