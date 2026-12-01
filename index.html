@@ -777,7 +777,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v10";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v11";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -865,10 +865,10 @@
         title: "登山 武陵四秀 (池有山・品田山)",
         category: "旅行",
         type: "travel",
-        startDate: "2026-12-04T00:00:00",
+        startDate: "2026-12-04T05:00:00",
         endDate: "2026-12-07T00:00:00",
-        dateString: "2026/12/04 – 12/06 (跨日)",
-        location: "武陵農場 / 池有山 / 品田山 / 新達山屋",
+        dateString: "2026/12/04 05:00 – 12/06 (跨日)",
+        location: "武陵農場小屋 / 池有山 / 品田山 / 新達山屋",
         calLink: "https://calendar.google.com/calendar/r/eventedit/bousrh0aubg3rbogbqh0h9lctk"
       },
       {
@@ -921,7 +921,7 @@
 
     // 嘗試從 localStorage 載入先前的快取資料並與最新程式碼智慧校準 (絕不覆蓋最新設定)
     try {
-      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9"].forEach(k => {
+      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
 
@@ -1324,11 +1324,11 @@
 
             // 針對已有客製詳細流程之拍攝工作與登山行程，保留精確排程
             if (ev.id === "bousrh0aubg3rbogbqh0h9lctk" || title.includes("武陵四秀") || (title.includes("武陵") && title.includes("登山"))) {
-              startDate = "2026-12-04T00:00:00";
-              dateString = "2026/12/04 – 12/06 (跨日)";
+              startDate = "2026-12-04T05:00:00";
+              dateString = "2026/12/04 05:00 – 12/06 (跨日)";
               ev.endDate = "2026-12-07T00:00:00";
               ev.title = "登山 武陵四秀 (池有山・品田山)";
-              ev.location = "武陵農場 / 池有山 / 品田山 / 新達山屋";
+              ev.location = "武陵農場小屋 / 池有山 / 品田山 / 新達山屋";
             } else if (ev.id === "eu7j2h0md9eqfhv9bclndk816s" || (title.includes("訂婚") && (title.includes("台中") || title.includes("林皇宮")))) {
               startDate = "2026-12-20T06:20:00";
               dateString = "2026/12/20 (日) 06:20 拍攝開工";
@@ -1831,49 +1831,57 @@
         badge: "🏔️ 高山百岳登山規劃",
         theme: "sky",
         title: "武陵四秀（池有山・品田山）3天2夜詳細登山行程",
-        subtitle: "🌲 12/4 武陵農場先休 ｜ 12/5 D1 池有山・新達山屋 ｜ 12/6 D2 品田山・賦歸",
+        subtitle: "🌲 12/4 05:00出發・武陵小屋 ｜ 12/5 D1 池有山・新達山屋 ｜ 12/6 D2 品田山・賦歸",
         meta: [
-          { label: "活動日程", value: "2026/12/04 (五) ～ 12/06 (日) 共 3 天 2 夜" },
+          { label: "活動日程", value: "2026/12/04 (五) 05:00 ～ 12/06 (日) 共 3 天 2 夜" },
           { label: "百岳目標", value: "池有山（標高 3,303m / 百岳 #52）、品田山（標高 3,524m / 百岳 #24，十峻之一）" },
-          { label: "起登地點", value: "武陵山莊（12/4 武陵農場先休整裝 ｜ 12/5 入住新達山屋）" },
+          { label: "起登地點", value: "武陵山莊（12/4 住武陵農場小屋 ｜ 12/5 住新達山屋）" },
+          { label: "費用備忘", value: "武陵農場小屋 $1,800（已付訂金 $540，現場尾款 $1,260）｜ 武陵門票 $150 × 2（$300）" },
+          { label: "保冰提醒", value: "🧊 務必攜帶保冰袋、冰磚 ＋ 沿途買冰塊（露營食材保鮮用）" },
           { label: "步程係數", value: "以上河 1.0 倍腳程規劃（若平常重裝約為 1.2 倍，建議 D1、D2 皆再提早 30～60 分鐘出發）" },
           { label: "彈性調整", value: "若 D1 抵達石瀑登山口已過 15:00 或天氣不佳，可先直奔新達山屋，改於 D2 回程再撿池有山（多留約 45 分）" },
           { label: "斷崖安全", value: "品田斷崖（V 型斷崖）需雙手拉繩垂降與攀爬，務必準備防滑手套並注意落石" }
         ],
         timeline: [
-          { time: "12/04 (五)", title: "前置日：抵達武陵農場休息整裝", desc: "提前抵達武陵農場休息適應高度，整理重裝與輕裝攻頂包，確認糧食、瓦斯、保暖衣物與頭燈裝備正常，早點就寢儲備體力。", dot: "gold" },
-          { time: "12/05 07:00", title: "D1：武陵山莊起登", desc: "<strong>從武陵山莊出發</strong>，踢 3.5K 水泥林道緩步上升熱身。（若重裝較吃力或腳程偏慢，建議提早至 06:30 出發）", highlight: true, dot: "sky" },
+          { time: "12/04 05:00", title: "牽車準備出發 🚗", desc: "05:00 牽車整裝上行李、確認<strong>保冰袋與冰磚</strong>及登山重裝，準備啟程。", highlight: true, dot: "gold" },
+          { time: "12/04 05:30", title: "準時出發前往武陵", desc: "05:30 準時出發，避開車潮輕鬆上山。" },
+          { time: "12/04 06:30", title: "宜蘭早餐美食採買巡禮 🥟", desc: "• <strong>蒙福早點：</strong>買飯糰（留作午餐）<br>• <strong>湯城麵食：</strong>吃麻醬麵<br>• <strong>籠丹小籠湯包：</strong>吃小籠湯包<br>🍽️ <strong>露營早餐：</strong>芝麻豆漿、蛋、乾麵、小籠包", highlight: true, dot: "gold" },
+          { time: "12/04 09:30", title: "南山 7-11 最後補給站", desc: "抵達南山村 7-11 上廁所伸展，<strong>買冰塊補進保冰袋</strong>並確認最後補給物資。" },
+          { time: "12/04 10:30", title: "抵達武陵農場・入住小屋 🏡", desc: "購票入園（門票 $150×2 = $300），入住<strong>武陵農場小屋</strong>（總價 $1,800，已付訂金 $540，現場尾款 $1,260）。<br>☀️ <strong>露營午餐：</strong>飯糰、毛豆仁、芭樂、百香果、藍莓氣泡飲<br>🌙 <strong>露營晚餐：</strong>滷味（雞心、米血糕、鳥蛋、肉）、高麗菜、菇、豆皮、麵條、鯖魚、沖泡味噌湯（加蛋）<br>整理隔日重裝與攻頂包，早點就寢儲備體力！", highlight: true, dot: "rose" },
+          { time: "12/05 07:00", title: "D1：武陵山莊起登 🥾", desc: "<strong>從武陵山莊出發</strong>，踢 3.5K 水泥林道緩步上升熱身。（若重裝較吃力或腳程偏慢，建議提早至 06:30 出發）<br>🍳 <strong>D1 起登／行進餐：</strong>玉米、毛豆仁、蛋 2 顆、奇亞籽高蛋白、橘子", highlight: true, dot: "sky" },
           { time: "12/05 08:10", title: "抵達 3.5K 池有山登山口", desc: "休息整裝 15 分鐘，吃高熱量點心、補充水分，調整登山杖與背包配重。" },
           { time: "12/05 08:25", title: "進入防火巷陡上", desc: "進入原始林防火巷陡上路段，海拔上升約 1,200m，為<strong>此行體能消耗最大的考驗路段</strong>，調整呼吸與跨步節奏穩定爬升。" },
-          { time: "12/05 13:15", title: "抵達 三叉營地（大休）", desc: "含沿途喘息小休，在此吃午餐乾糧、<strong>大休 25 分鐘</strong>恢復體力。" },
+          { time: "12/05 13:15", title: "抵達 三叉營地（午餐大休 25 分）", desc: "含沿途喘息小休，在此吃午餐、<strong>大休 25 分鐘</strong>恢復體力。<br>🍱 <strong>D1 山上午餐：</strong>豆乾、果乾、餅乾、軟糖、芭樂" },
           { time: "12/05 13:40", title: "出發前往池有石瀑登山口", desc: "順著稜線路徑前往石瀑岔路口。" },
           { time: "12/05 13:45", title: "抵達 池有山石瀑登山口", desc: "<strong>下大背包換輕裝攻頂包</strong>，準備攻頂池有山。" },
           { time: "12/05 14:15", title: "登頂 池有山（百岳 #52）⛰️", desc: "<strong>登頂池有山（海拔 3,303m）</strong>！欣賞三六九山莊與聖稜線雄偉風光，山頂拍照休息 20 分鐘。", highlight: true, dot: "sky" },
           { time: "12/05 14:35", title: "下撤返回石瀑登山口", desc: "原路小心踏點石瀑下撤。" },
           { time: "12/05 14:50", title: "回到石瀑登山口", desc: "背上重裝大背包，休息 10 分鐘，準備前往山屋。" },
           { time: "12/05 15:00", title: "出發前往新達山屋", desc: "沿著高山草坡與松林步道前進，途經池有名樹拍張留念。" },
-          { time: "12/05 15:50", title: "抵達 新達山屋（D1 宿）🏠", desc: "<strong>天黑前順利抵達新達山屋</strong>！入住整裝、取水炊煮晚餐，補充熱量並早點休息。（D1 總耗時約 8 小時 50 分）", highlight: true, dot: "rose" },
-          { time: "12/06 04:00", title: "D2：起床・早餐・攻頂準備", desc: "鬧鐘起床、吃溫暖早餐、整裝換輕裝（務必攜帶頭燈、防滑手套、風雨衣與行動糧水）。" },
+          { time: "12/05 15:50", title: "抵達 新達山屋（D1 宿）🏠", desc: "<strong>天黑前順利抵達新達山屋</strong>！入住整裝、取水炊煮晚餐，早點休息。（D1 總耗時約 8 小時 50 分）<br>🍜 <strong>D1 山屋晚餐：</strong>泡麵、奶茶、高蛋白", highlight: true, dot: "rose" },
+          { time: "12/06 04:00", title: "D2：起床・早餐・攻頂準備", desc: "鬧鐘起床、吃溫暖早餐、整裝換輕裝（務必攜帶頭燈、防滑手套、風雨衣與行動糧水）。<br>🥣 <strong>D2 起登早餐：</strong>奇亞籽麥片、高蛋白" },
           { time: "12/06 05:00", title: "新達山屋輕裝起登", desc: "<strong>輕裝起登出發！</strong>清晨高山展望佳，前往品田前峰與大斷崖。（若想在山頂看日出，可依季節提早至 03:30～04:00 出發）", highlight: true, dot: "sky" },
           { time: "12/06 07:10", title: "登頂 品田山（十峻之一・百岳 #24）⛰️", desc: "經過品田前峰 V 型斷崖拉繩垂降與攀爬（預留斷崖排隊時間），<strong>成功登頂品田山（海拔 3,524m）</strong>！欣賞 360 度壯麗聖稜線無敵大景，山頂拍照大休 30 分鐘。", highlight: true, dot: "sky" },
           { time: "12/06 07:40", title: "離開山頂下撤回山屋", desc: "依序過斷崖拉繩，專注踏點安全下撤回新達山屋。" },
-          { time: "12/06 09:05", title: "返回 新達山屋（大休 45 分）", desc: "回到山屋打包重裝、補充熱食與電解質水分，<strong>大休 45 分鐘</strong>放鬆雙腿。" },
+          { time: "12/06 09:05", title: "返回 新達山屋（大休 45 分）", desc: "回到山屋打包重裝、補充熱食與水分，<strong>大休 45 分鐘</strong>放鬆雙腿。<br>🥤 <strong>D2 回山屋午餐：</strong>行動糧、高蛋白" },
           { time: "12/06 09:50", title: "重裝離開新達山屋下山", desc: "背上重裝踏上回程，告別新達草原。" },
           { time: "12/06 10:50 - 10:55", title: "經池有山石瀑登山口 ➔ 抵達三叉營地", desc: "10:50 經過池有山石瀑登山口 ➔ 10:55 抵達三叉營地，<strong>休息 15 分鐘，調整護膝與鞋帶</strong>準備長陡下。" },
           { time: "12/06 11:10", title: "開始陡下防火巷", desc: "開始下切陡峭防火巷，善用登山杖支撐膝蓋，保持重心平穩。" },
-          { time: "12/06 14:20", title: "抵達 3.5K 池有山登山口", desc: "平安順利回到登山口林道，休息 15 分鐘，吃最後點心水份。" },
+          { time: "12/06 14:20", title: "抵達 3.5K 池有山登山口", desc: "平安順利回到登山口林道，休息 15 分鐘，吃最後點心水分。" },
           { time: "12/06 14:35", title: "踢水泥林道返回武陵山莊", desc: "沿著 3.5K 緩坡水泥林道踢回山莊。" },
-          { time: "12/06 15:25", title: "回到 武陵山莊（圓滿完登）🎉", desc: "<strong>平安回到武陵山莊！</strong>（D2 總耗時約 10 小時 25 分），避開摸黑下山，於停車場換乾爽衣物、洗漱，開車輕鬆平安賦歸！", highlight: true, dot: "rose" }
+          { time: "12/06 15:25", title: "回到 武陵山莊（圓滿完登）🎉", desc: "<strong>平安回到武陵山莊！</strong>（D2 總耗時約 10 小時 25 分），避開摸黑下山，換乾爽衣物、洗漱，開車平安賦歸！<br>🥤 <strong>下山補給：</strong>代餐", highlight: true, dot: "rose" }
         ],
         checklist: [
-          { id: "rd_wuling_gear_01", text: "<strong>證件與許可：</strong>身分證件、健保卡、入園證／入山證、新達山屋核准通知（離線截圖或紙本）、少量現金。" },
+          { id: "rd_wuling_gear_01", text: "<strong>證件與費用現金：</strong>身分證、健保卡、入園／入山證、新達山屋核准、<strong>小屋尾款 $1,260 ＋ 門票 $300</strong>（合計 $1,560 以上現金）。" },
+          { id: "rd_wuling_gear_00", text: "<strong>保冰設備（露營食材用）：</strong><strong>保冰袋、冰磚</strong>（出發先放），並於南山 7-11 或沿途<strong>買冰塊</strong>。" },
+          { id: "rd_wuling_gear_12", text: "<strong>12/4 露營食材清單：</strong>早（芝麻豆漿、蛋、乾麵、小籠包）；午（飯糰、毛豆仁、芭樂、百香果、藍莓氣泡飲）；晚（滷味［雞心/米血糕/鳥蛋/肉］、高麗菜、菇、豆皮、麵條、鯖魚、沖泡味噌湯＋蛋）。" },
+          { id: "rd_wuling_gear_13", text: "<strong>12/5–6 山上糧食清單：</strong>D1 起登（玉米、毛豆仁、蛋 2 顆、奇亞籽高蛋白、橘子）、D1 午（豆乾、果乾、餅乾、軟糖、芭樂）、D1 晚（泡麵、奶茶、高蛋白）；D2 早（奇亞籽麥片、高蛋白）、D2 午（行動糧、高蛋白）、下山（代餐）。" },
           { id: "rd_wuling_gear_02", text: "<strong>背包與防水打包：</strong>重裝大背包（含背包套）、輕裝攻頂包（池有／品田攻頂用）、內部大防水袋／厚塑膠袋。" },
           { id: "rd_wuling_gear_03", text: "<strong>鞋襪與關節護具：</strong>防滑防水登山鞋、羊毛登山襪（含備用乾襪）、<strong>護膝</strong>（防火巷陡下必備）、登山杖（一對）。" },
           { id: "rd_wuling_gear_04", text: "<strong>斷崖與照明裝備：</strong><strong>防滑手套</strong>（品田 V 型斷崖拉繩必備）、<strong>頭燈＋備用電池</strong>（D2 摸黑起登）、哨子、緊急救生毯。" },
           { id: "rd_wuling_gear_05", text: "<strong>冬季保暖與雨具：</strong>排汗底層衣褲、中層保暖衣、<strong>羽絨外套</strong>（12 月山頂／山屋極冷）、兩截式防水雨衣雨褲、保暖毛帽、脖圍、保暖手套。" },
           { id: "rd_wuling_gear_06", text: "<strong>新達山屋過夜寢具：</strong><strong>冬季保暖睡袋</strong>（建議 0°C～-5°C）、<strong>睡墊</strong>（木板通鋪隔絕寒氣）、耳塞、山屋備用乾爽衣物。" },
           { id: "rd_wuling_gear_07", text: "<strong>飲水、濾水與炊煮：</strong>水壺／水袋（1.5～2L）、保溫瓶、<strong>濾水器</strong>（新達山屋儲水需過濾煮沸）、爐頭、高山瓦斯、打火機、個人餐具。" },
-          { id: "rd_wuling_gear_08", text: "<strong>糧食與行動糧：</strong>D1–D2 早／午／晚餐、高熱量行動糧（能量膠、鹽糖、堅果、巧克力）、至少多帶 1 天份預備糧。" },
           { id: "rd_wuling_gear_09", text: "<strong>離線地圖與電力：</strong>手機預載<strong>離線地圖（魯地圖／GPX）</strong>、行動電源＋充電線（低溫耗電快，睡覺可放睡袋保暖）。" },
           { id: "rd_wuling_gear_10", text: "<strong>藥品與個人衛生：</strong>個人常備藥／高山症用藥、簡易外傷包（OK 繃、肌貼）、衛生紙、<strong>垃圾袋</strong>（無痕山林垃圾全背下山）、護唇膏與防曬。" },
           { id: "rd_wuling_gear_11", text: "<strong>下山替換組（放車上）：</strong>全套乾淨衣褲、拖鞋、毛巾，留置於武陵山莊車上，D2 下山後舒適換裝返家。" }
@@ -1992,8 +2000,8 @@
           id: "bousrh0aubg3rbogbqh0h9lctk",
           rd: EVENT_RUNDOWNS["bousrh0aubg3rbogbqh0h9lctk"],
           event: EVENTS_DATA.find(e => e.id === "bousrh0aubg3rbogbqh0h9lctk") || {
-            startDate: "2026-12-04T00:00:00",
-            dateString: "2026/12/04 – 12/06 (跨日)"
+            startDate: "2026-12-04T05:00:00",
+            dateString: "2026/12/04 05:00 – 12/06 (跨日)"
           }
         };
       }
@@ -2299,7 +2307,7 @@
       updateCheckProgress();
 
       // 啟動專屬實時倒數計時
-      const targetTimeStr = event.startDate || (item.id === "bousrh0aubg3rbogbqh0h9lctk" ? "2026-12-04T00:00:00" : (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00"))));
+      const targetTimeStr = event.startDate || (item.id === "bousrh0aubg3rbogbqh0h9lctk" ? "2026-12-04T05:00:00" : (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00"))));
       startSharedCountdownTicker(targetTimeStr);
     }
 
