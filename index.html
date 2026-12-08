@@ -777,7 +777,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v11";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v12";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -884,13 +884,13 @@
       },
       {
         id: "eu7j2h0md9eqfhv9bclndk816s",
-        title: "訂婚儀式+午宴 (前一晚下台中午要訂房間)",
+        title: "結婚迎娶+午宴 (前一晚下台中)",
         category: "拍攝工作",
         type: "work",
-        startDate: "2026-12-20T06:20:00",
-        endDate: "2026-12-20T15:00:00",
-        dateString: "2026/12/20 (日) 06:20 拍攝開工",
-        location: "台中林酒店 / 台中林皇宮",
+        startDate: "2026-12-20T06:00:00",
+        endDate: "2026-12-20T16:00:00",
+        dateString: "2026/12/20 (日) 06:00 攝影抵達",
+        location: "台中林酒店 / 太平男方家 / 台中林皇宮",
         calLink: "https://calendar.google.com/calendar/r/eventedit/eu7j2h0md9eqfhv9bclndk816s"
       },
       {
@@ -921,7 +921,7 @@
 
     // 嘗試從 localStorage 載入先前的快取資料並與最新程式碼智慧校準 (絕不覆蓋最新設定)
     try {
-      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10"].forEach(k => {
+      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10", "schedule_cached_events_v11"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
 
@@ -1329,9 +1329,12 @@
               ev.endDate = "2026-12-07T00:00:00";
               ev.title = "登山 武陵四秀 (池有山・品田山)";
               ev.location = "武陵農場小屋 / 池有山 / 品田山 / 新達山屋";
-            } else if (ev.id === "eu7j2h0md9eqfhv9bclndk816s" || (title.includes("訂婚") && (title.includes("台中") || title.includes("林皇宮")))) {
-              startDate = "2026-12-20T06:20:00";
-              dateString = "2026/12/20 (日) 06:20 拍攝開工";
+            } else if (ev.id === "eu7j2h0md9eqfhv9bclndk816s" || (title.includes("訂婚") && (title.includes("台中") || title.includes("林皇宮"))) || (title.includes("迎娶") && title.includes("台中"))) {
+              startDate = "2026-12-20T06:00:00";
+              dateString = "2026/12/20 (日) 06:00 攝影抵達";
+              ev.endDate = "2026-12-20T16:00:00";
+              ev.title = "結婚迎娶+午宴 (前一晚下台中)";
+              ev.location = "台中林酒店 / 太平男方家 / 台中林皇宮";
             } else if (ev.id === "hosp9mmqthtqtldpru7gqsoqqk" || title.includes("靜心同學會") || title.includes("大院子")) {
               startDate = "2026-12-19T11:15:00";
               dateString = "2026/12/19 (六) 11:15 攝影抵達";
@@ -1742,57 +1745,46 @@
         ]
       },
 
-      // 12/20 台中婚禮（訂婚文定 ＆ 迎娶 ＆ 台中林皇宮午宴）
+      // 12/20 台中婚禮（結婚迎娶 ＆ 太平男方家入房 ＆ 台中林皇宮午宴）
       "eu7j2h0md9eqfhv9bclndk816s": {
         type: "wedding",
         badge: "🌸 婚禮詳細流程",
         theme: "rose",
-        title: "12/20 台中文定儀式 ＆ 迎娶 ＆ 午宴流程",
-        subtitle: "💍 台中林酒店 ➔ 台中林皇宮 2F 白珍珠廳",
+        title: "12/20 台中結婚迎娶 ＆ 午宴流程",
+        subtitle: "💍 俊陞 ＆ 英華 ｜ 台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮",
         meta: [
-          { label: "儀式地點", value: "台中林酒店（客房梳化、拜別父母出閣）" },
-          { label: "宴客地點", value: "台中林皇宮（台中市西屯區台灣大道三段33號 / 2F 白珍珠廳、文定專區）" },
-          { label: "男方人員", value: "母親、新郎、哥哥、姐姐（共 4 位），媒人三姨、三姨丈一同前往（共 6 位）" },
-          { label: "車隊配置", value: "領頭車：三姨丈（載兒子） ｜ 禮車1：新郎、新娘、三姨 ｜ 禮車2：佳縉、宜芳、媽媽、姪子 ｜ 白車：堂司、小姑、姪子 ｜ 大車：大姑、阿蒂、叔叔" },
-          { label: "奉茶長輩", value: "文定 6 位：老公媽媽、老婆爸爸、老婆媽媽、二伯父、二伯母、新郎" },
-          { label: "六禮聘禮", value: "大餅12盒、西式小餅12盒、炮燭禮1組、六色喜糖1組、聘金金飾、頭尾禮六件（口袋皮夾放紅包$600）、工作人員紅包" }
+          { label: "新人", value: "🤵 俊陞 ｜ 👰 英華" },
+          { label: "攝影團隊", value: "📷 Mr.Q photography（06:00 抵達林酒店開拍）" },
+          { label: "新秘造型", value: "新秘 ＋ 助理（03:50 抵達、04:00 開始妝造、07:00 實際完妝）" },
+          { label: "迎娶地點", value: "台中林酒店（客房梳化、拜別出閣） ➔ 太平男方家（08:20 前進房、祭祖、吃湯圓）" },
+          { label: "宴客地點", value: "台中林皇宮（台中市西屯區台灣大道三段33號）" },
+          { label: "禮車與搭車", value: "第一台禮車：佳縉、燈皓 ｜ 第二台禮車：俊陞、英華、三姨 ｜ <strong>攝影師搭第四車</strong>（拍完丟扇子上車，抵新郎家前 10 公尺先下車）" }
         ],
         timeline: [
-          { time: "05:00", title: "女方開妝（林酒店客房）", desc: "新娘早妝造型開始準備；媽媽化妝 07:00-07:40；爸比、媽咪 07:00 抵達林酒店。<br>新娘換穿中式引禮服。" },
-          { time: "06:20", title: "攝影師抵達拍攝 📷", desc: "<strong>攝影師抵達林酒店客房開工</strong>。拍攝新娘梳化花絮、白紗禮服掛窗邊細節特寫、婚鞋金飾寫真。請新秘老師先讓攝影師拍幾個完妝特寫畫面後再換裝。", highlight: true, dot: "rose" },
-          { time: "07:00", title: "男方出發前往林酒店（男方家）", desc: "貢禮官清點六禮並安排上禮車（大餅小餅各12盒、炮燭、六色糖、聘金金飾、頭尾禮六件、紅包）。<br>燃放排炮，車隊（雙數輛車）準時出發前往林酒店女方家。", dot: "gold" },
-          { time: "07:40 - 08:00", title: "新郎梳妝就緒（林酒店）", desc: "新郎西裝、皮鞋整裝完畢，準備迎娶儀式。" },
-          { time: "08:00 - 08:30", title: "拜別女方父母 ＆ 擲扇出閣", desc: "<strong>拜別父母：</strong>新人一同拜別女方父母，感謝養育之恩，父母一同為新娘蓋上頭紗。<br><strong>出閣上車：</strong>好命婦人牽新娘，媒人持米篩遮天護送上禮車。<br><strong>擲扇儀式：</strong>禮車開動時新娘擲下綁紅包的扇子（象徵丟棄壞習性），由女方親友拾起。", highlight: true, dot: "rose" },
-          { time: "08:40", title: "男方車隊抵達林酒店 / 林皇宮", desc: "<strong>鳴炮通知：</strong>抵達前 100 公尺鳴炮。<br><strong>開車門禮：</strong>媒人三姨先下車，貢禮官搬六禮；幼輩端糖盤（蘋果 2 顆）開車門，新郎交換蘋果位置並贈紅包。<br><strong>依序入內：</strong>貢禮官 ➔ 媒人 ➔ 親友 ➔ 父母 ➔ 準新郎進入，六禮定位。", dot: "gold" },
-          { time: "08:45", title: "親友入席 ＆ 聘禮陳列（文定專區）", desc: "1. 貢禮官將聘禮陳列於貢禮桌，女方贈予貢禮官紅包（扛夫禮、車夫禮）。<br>2. 媒人將大小聘、金飾點交女方家長並陳列。<br>3. 媒人介紹男方親友，文定 6 位長輩就座（老公媽媽、老婆爸爸、老婆媽媽、二伯父、二伯母、新郎）。" },
-          { time: "09:00 - 09:10", title: "新娘進場 ＆ 奉甜茶（文定專區）", desc: "好命婆／媒人牽引新娘進場，逐一向男方長輩奉甜茶、改稱呼並獻上祝福。", highlight: true, dot: "rose" },
-          { time: "09:10 - 09:15", title: "壓茶甌收茶盤（文定專區）", desc: "長輩飲畢將準備好的紅包捲起放入杯中，新娘依序收茶盤，長輩贈送吉祥祝福賀詞。" },
-          { time: "09:20", title: "新娘就座高腳椅（文定專區）", desc: "新娘腳踩小板凳，一次坐定於高腳椅上（象徵坐定得福、好命富貴）。" },
-          { time: "09:25", title: "交換婚戒（戴戒指）", desc: "<strong>吉時與吉位戴戒指：</strong>新郎先幫新娘戴戒指，新娘再幫新郎戴上（戴左手中指第二指節）。金銅戒指以紅線繫緊象徵「永結同心」。", highlight: true, dot: "rose" },
-          { time: "09:30 - 09:40", title: "見面禮（婆媳 ＆ 岳婿）", desc: "婆婆為媳婦戴金項鍊、手環、耳環；岳父母為女婿戴金項鍊、戒指。", highlight: true, dot: "rose" },
-          { time: "09:45 - 09:50", title: "女方回聘（回盛）", desc: "女方回送回聘禮品（回盛），備好禮單註明品項；男方行聘禮品收下一部分，將回聘禮品擺入男方木盛中（不能回空木盛）。" },
-          { time: "09:50 - 10:00", title: "文定儀式圓滿 ＆ 大合照", desc: "全體雙方長輩與親友於文定專區大合照留念。", highlight: true, dot: "rose" },
-          { time: "10:00 - 10:40", title: "新娘換白紗造型（白珍珠化妝室）", desc: "新娘換穿白紗進場造型（約 40 分鐘），新秘補妝；清點捧花、胸花、雙方爸媽胸花與廠商尾款。" },
-          { time: "10:50 - 11:30", title: "類婚紗寫真拍攝 📷（林皇宮）", desc: "攝影師帶新人於林皇宮戶外花園與奢華室內景點拍攝浪漫類婚紗。", highlight: true, dot: "rose" },
-          { time: "11:30 - 12:00", title: "宴會彩排 ＆ 確認影音（白珍珠廳）", desc: "台中林皇宮 2F 白珍珠廳進場動線走位彩排、交手走位彩排、確認隨身碟婚紗影片與音樂播放順暢。", dot: "gold" },
-          { time: "12:10 - 12:20", title: "新娘最後補妝髮", desc: "造型師為新娘進行進場前最後補妝髮（約 10 分鐘），進場人員於廳外預備。" },
-          { time: "12:10 - 12:30", title: "迎賓影音播放 ＆ 賓客入席", desc: "播放迎賓影音，招待引導親友入席，主持人提醒婚宴注意事項。" },
-          { time: "12:30 - 12:50", title: "第一次進場（白紗登場）", desc: "播放婚紗輪播影片 ➔ 新郎新娘隆重第一次進場！", highlight: true, dot: "rose" }
+          { time: "04:00 - 07:00", title: "新娘開始妝造（林酒店客房）", desc: "04:00 新娘開始妝造穿白紗（05:00–06:00 媽媽化妝）。<strong>實際完妝時間為 07:00</strong>；若提早完妝，先拍攝女方大合照。" },
+          { time: "06:00", title: "攝影師抵達拍攝 📷（林酒店）", desc: "<strong>攝影師 06:00 準時抵達林酒店客房開拍</strong>，捕捉新娘梳化花絮與完妝特寫；若提早完妝先拍女方大合照。", highlight: true, dot: "rose" },
+          { time: "06:30 - 07:00", title: "新郎妝造 ＆ 下樓拍攝車隊", desc: "06:30 新郎（俊陞）於林酒店妝造（約 30 分鐘）。<strong>妝造結束後，攝影師會一起下樓拍攝禮車車隊</strong>。", dot: "gold" },
+          { time: "07:00 - 07:40", title: "迎娶 ＆ 拜別父母 ＆ 蓋頭紗（林酒店）", desc: "<strong>07:00 拜別儀式（攝影師協助引導流程）</strong>：<br>1. 邱英文弟弟端兩顆橘子為新郎開車門、新郎給紅包<br>2. 新郎進房獻捧花、互戴戒指<br>3. 拜別女方父母（感謝養育之恩、父母祝福與擁抱）<br>4. 父母為女兒蓋頭紗、拍攝女方全家福<br>5. 媒人撐米篩護送新娘出閣上禮車", highlight: true, dot: "rose" },
+          { time: "07:40 - 08:15", title: "離開林酒店 ➔ 前往太平男方家 🚗", desc: "<strong>07:40 準時離開林酒店</strong>！女方弟弟鳴炮，禮車開動時新娘丟綁紅包的扇子（由妹妹撿回）。<br><strong>攝影師搭乘第四車（拍完丟扇子後再上車隨行）</strong>。", dot: "gold" },
+          { time: "08:15 - 09:00", title: "抵達男方家・08:20 前進房吉時 ＆ 祭祖合照", desc: "<strong>抵達新郎家前約 10 公尺先讓攝影師下車就定位準備拍攝！</strong><br>1. 鳴炮、晚輩端蘋果開車門、米篩遮天進門（不踩門檻）<br>2. <strong>08:20 前入新房</strong>、坐同心椅、新郎掀頭紗、互餵甜湯圓<br>3. 祭祖（二伯母等人帶著新人祭祖）<br>4. <strong>儀式結束後拍攝男方全家福與親友大合照</strong>", highlight: true, dot: "rose" },
+          { time: "09:00 - 09:40", title: "新人出發前往台中林皇宮", desc: "車隊自太平男方家出發前往台中林皇宮準備午宴。" },
+          { time: "09:40 - 10:00", title: "林皇宮整理妝造 ＆ 拍攝細節小物 📸", desc: "抵達林皇宮整理妝髮；<strong>請協助準備「喜帖、婚戒、婚鞋、捧花」讓攝影師拍攝細節寫真</strong>。", highlight: true, dot: "gold" },
+          { time: "10:00 - 10:30", title: "林皇宮拍類婚紗 📷", desc: "攝影師帶新人於林皇宮場地拍攝浪漫類婚紗寫真（備妥捧花、婚戒）。", highlight: true, dot: "rose" },
+          { time: "10:00 - 11:00", title: "工作人員婚禮前置作業", desc: "喜餅分裝（西式男方 58／女方 31、中式大餅 5 個）、抽獎卡、相本桌、收禮桌、一桶金設置就位。" },
+          { time: "11:00 - 11:30", title: "宴會彩排（新人 ＆ 雙方父母）", desc: "<strong>11:00 攝影師一同配合第一次進場動線彩排</strong>（男方媽媽、廷軒、女方爸媽）。", dot: "gold" },
+          { time: "11:30 - 12:30", title: "新娘休息室探房合照 ＆ 賓客迎賓", desc: "<strong>宴客前攝影師會盡量待在新娘休息室，等親友過來探房時幫你們拍合照！</strong>", highlight: true, dot: "rose" },
+          { time: "12:30 - 15:00", title: "午宴正式登場", desc: "依林皇宮婚宴流程進行（第一次進場、用餐、二進互動、逐桌敬酒、送客合照）。", highlight: true, dot: "rose" },
+          { time: "15:00 - 16:00", title: "親友團協助撤場", desc: "迎賓區、新娘房、宴會廳收拾與清點物品上車。" }
         ],
         checklist: [
-          { id: "rd_1220_chk_01", text: "<strong>05:00 女方林酒店開妝：</strong>新娘中式禮服梳化、媽媽化妝、爸媽抵達。" },
-          { id: "rd_1220_chk_01b", text: "<strong>06:20 攝影開工拍攝：</strong>攝影師抵達客房拍攝梳化花絮、白紗掛窗邊特寫、婚鞋金飾寫真。" },
-          { id: "rd_1220_chk_02", text: "<strong>07:00 男方出發清點六禮：</strong>大餅小餅各12盒、炮燭、六色糖、聘金金飾、頭尾禮六件、紅包。" },
-          { id: "rd_1220_chk_03", text: "<strong>08:00 拜別父母儀式：</strong>新人拜別岳父岳母、蓋頭紗、米篩遮天、新娘擲扇（綁紅包）。" },
-          { id: "rd_1220_chk_04", text: "<strong>08:40 抵達林皇宮開門禮：</strong>前100公尺鳴炮、幼輩端蘋果2顆開車門、新郎換蘋果給紅包。" },
-          { id: "rd_1220_chk_05", text: "<strong>08:45 親友入座：</strong>文定專區陳列六禮、點交大小聘，6位長輩入座準備奉茶。" },
-          { id: "rd_1220_chk_06", text: "<strong>09:00 - 09:20 奉甜茶 ＆ 坐高腳椅：</strong>好命婆牽新娘奉茶改稱呼、壓茶甌收紅包、一次坐定高腳椅。" },
-          { id: "rd_1220_chk_07", text: "<strong>09:25 - 09:40 戴戒指 ＆ 見面禮：</strong>金銅戒指繫紅線戴左手中指第二指節、婆媳岳婿互贈首飾金飾。" },
-          { id: "rd_1220_chk_08", text: "<strong>09:45 - 10:00 女方回聘 ＆ 合照：</strong>回盛禮品擺入男方空盛、全體長輩親友大合照。" },
-          { id: "rd_1220_chk_09", text: "<strong>10:00 - 10:40 白珍珠化妝室：</strong>換白紗40分鐘，點收捧花胸花、廠商尾款。" },
-          { id: "rd_1220_chk_10", text: "<strong>10:50 類婚紗拍攝：</strong>林皇宮戶外花園與室內精選景點取景。" },
-          { id: "rd_1220_chk_11", text: "<strong>11:30 白珍珠廳彩排：</strong>音控確認隨身碟影片與音樂、走位彩排。" },
-          { id: "rd_1220_chk_12", text: "<strong>12:30 第一次進場：</strong>婚紗輪播影片播放、新人隆重第一次進場。" }
+          { id: "rd_1220_v2_chk_01", text: "<strong>06:00 林酒店開拍：</strong>攝影師抵達拍梳化花絮；若 07:00 前提早完妝，先拍女方大合照。" },
+          { id: "rd_1220_v2_chk_02", text: "<strong>06:30 新郎妝造 ＆ 車隊：</strong>新郎妝造結束後，攝影師一起下樓拍攝禮車車隊。" },
+          { id: "rd_1220_v2_chk_03", text: "<strong>07:00 拜別儀式引導：</strong>攝影師協助引導拜別父母、蓋頭紗與女方全家福流程。" },
+          { id: "rd_1220_v2_chk_04", text: "<strong>07:40 離開林酒店（搭第四車）：</strong>拍完新娘丟扇子後，攝影師搭<strong>第四車</strong>隨行。" },
+          { id: "rd_1220_v2_chk_05", text: "<strong>08:15 抵新郎家前 10 公尺先下車：</strong>先讓攝影師下車卡位！趕 <strong>08:20 進房吉時</strong> ➔ 吃湯圓 ➔ 祭祖 ➔ 拍大合照。" },
+          { id: "rd_1220_v2_chk_06", text: "<strong>09:40 林皇宮細節拍攝：</strong>請準備好<strong>喜帖、婚戒、婚鞋、捧花</strong>給攝影師拍攝。" },
+          { id: "rd_1220_v2_chk_07", text: "<strong>10:00 - 10:30 拍類婚紗：</strong>於林皇宮拍攝新人浪漫類婚紗。" },
+          { id: "rd_1220_v2_chk_08", text: "<strong>11:00 彩排 ＆ 休息室探房：</strong>11:00 一同配合彩排；宴客前待在新娘休息室拍親友探房合照。" }
         ]
       },
 
@@ -2010,15 +2002,15 @@
         };
       }
 
-      // 12/20 婚禮流程 (台中林皇宮 文定+迎娶+午宴)
-      if (k === "1220" || k.includes("1220") || k === "eu7j2h0md9eqfhv9bclndk816s" || k.includes("林皇宮") || k.includes("林酒店") || k.includes("白珍珠")) {
+      // 12/20 婚禮流程 (台中結婚迎娶+午宴)
+      if (k === "1220" || k.includes("1220") || k === "eu7j2h0md9eqfhv9bclndk816s" || k.includes("林皇宮") || k.includes("林酒店") || k.includes("白珍珠") || k.includes("俊陞") || k.includes("英華")) {
         return {
           shareKey: "1220",
           id: "eu7j2h0md9eqfhv9bclndk816s",
           rd: EVENT_RUNDOWNS["eu7j2h0md9eqfhv9bclndk816s"],
           event: EVENTS_DATA.find(e => e.id === "eu7j2h0md9eqfhv9bclndk816s") || {
-            startDate: "2026-12-20T06:20:00",
-            dateString: "2026/12/20 (日) 06:20 拍攝開工"
+            startDate: "2026-12-20T06:00:00",
+            dateString: "2026/12/20 (日) 06:00 攝影抵達"
           }
         };
       }
@@ -2311,7 +2303,7 @@
       updateCheckProgress();
 
       // 啟動專屬實時倒數計時
-      const targetTimeStr = event.startDate || (item.id === "bousrh0aubg3rbogbqh0h9lctk" ? "2026-12-04T05:00:00" : (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:20:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00"))));
+      const targetTimeStr = event.startDate || (item.id === "bousrh0aubg3rbogbqh0h9lctk" ? "2026-12-04T05:00:00" : (item.id === "oojkhdud9v7h6fdtqovf3kqvok" ? "2026-11-29T07:00:00" : (item.id === "eu7j2h0md9eqfhv9bclndk816s" ? "2026-12-20T06:00:00" : (item.id === "hosp9mmqthtqtldpru7gqsoqqk" ? "2026-12-19T11:15:00" : "2026-11-08T06:00:00"))));
       startSharedCountdownTicker(targetTimeStr);
     }
 
