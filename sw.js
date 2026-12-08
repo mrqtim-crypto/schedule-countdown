@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mrq-schedule-v35';
+const CACHE_NAME = 'mrq-schedule-v36';
 const ASSETS = [
   './',
   './index.html',
