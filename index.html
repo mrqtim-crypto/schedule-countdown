@@ -777,7 +777,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v12";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v13";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -883,6 +883,17 @@
         calLink: "https://calendar.google.com/calendar/r/eventedit/hosp9mmqthtqtldpru7gqsoqqk"
       },
       {
+        id: "hotel_20261219_hamilton",
+        title: "住宿 漢彌敦大飯店 (12/20台中婚攝前一晚)",
+        category: "旅行",
+        type: "travel",
+        startDate: "2026-12-19T16:00:00",
+        endDate: "2026-12-20T11:00:00",
+        dateString: "2026/12/19 (六) 16:00 入住",
+        location: "漢彌敦大飯店｜近勤美商圈 (04-35095396)",
+        calLink: "https://www.google.com/maps/search/?api=1&query=%E6%BC%A2%E5%BD%8C%E6%95%A6%E5%A4%A7%E9%A3%AF%E5%BA%97+%E5%8F%B0%E4%B8%AD"
+      },
+      {
         id: "eu7j2h0md9eqfhv9bclndk816s",
         title: "結婚迎娶+午宴 (前一晚下台中)",
         category: "拍攝工作",
@@ -921,7 +932,7 @@
 
     // 嘗試從 localStorage 載入先前的快取資料並與最新程式碼智慧校準 (絕不覆蓋最新設定)
     try {
-      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10", "schedule_cached_events_v11"].forEach(k => {
+      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10", "schedule_cached_events_v11", "schedule_cached_events_v12"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
 
@@ -1366,6 +1377,18 @@
             }
           }
 
+          // 確保 12/19 漢彌敦大飯店住宿行程必定保留（避免被 Google 日曆同步洗掉）
+          const hasHamilton = EVENTS_DATA.some(e =>
+            e.id === "hotel_20261219_hamilton" ||
+            (e.title && e.title.includes("漢彌敦"))
+          );
+          if (!hasHamilton) {
+            const hamiltonDefault = DEFAULT_EVENTS.find(e => e.id === "hotel_20261219_hamilton");
+            if (hamiltonDefault) {
+              EVENTS_DATA.push(JSON.parse(JSON.stringify(hamiltonDefault)));
+            }
+          }
+
           // 寫入本機快取供下次秒開
           try {
             localStorage.setItem(CACHE_EVENTS_KEY, JSON.stringify(EVENTS_DATA));
@@ -1794,6 +1817,27 @@
         ]
       },
 
+      // 12/19 台中住宿：漢彌敦大飯店｜近勤美商圈（12/20 婚攝前一晚）
+      "hotel_20261219_hamilton": {
+        type: "travel",
+        badge: "🏨 住宿訂房資訊",
+        theme: "sky",
+        title: "漢彌敦大飯店｜近勤美商圈（1 間 1 晚）",
+        subtitle: "🌙 12/19 (六) 16:00 後入住 ➔ 12/20 (日) 11:00 前退房",
+        meta: [
+          { label: "飯店名稱", value: "漢彌敦大飯店｜近勤美商圈" },
+          { label: "飯店地點", value: "台中 漢彌敦大飯店（近勤美誠品綠園道、向上市場）" },
+          { label: "聯絡電話", value: "+886-4-35095396（04-3509-5396）" },
+          { label: "入住時間", value: "2026 年 12 月 19 日 16:00 後（飯店當地時間）" },
+          { label: "退房時間", value: "2026 年 12 月 20 日 11:00 前（飯店當地時間）" },
+          { label: "預訂內容", value: "1 間 1 晚" }
+        ],
+        timeline: [
+          { time: "12/19 16:00 後", title: "辦理入住 🏨（漢彌敦大飯店）", desc: "結束台北靜心同學會後南下台中辦理 Check-in。<br>🔑 <strong>行前提醒：</strong>確認 12/20 新娘領到台中林酒店房間後的<strong>房號</strong>，並將相機電池、記憶卡與閃燈全部充飽備妥。", highlight: true, dot: "sky" },
+          { time: "12/20 05:35", title: "提早退房 ➔ 前往台中林酒店 🚗", desc: "從漢彌敦大飯店（勤美商圈）出發前往台中林酒店（車程約 10–15 分鐘），<strong>06:00 準時抵達林酒店開拍</strong>！（表定退房期限為 11:00 前）", highlight: true, dot: "rose" }
+        ]
+      },
+
       // 12/19 2026靜心同學會（大院子老屋餐廳 法式西餐）
       "hosp9mmqthtqtldpru7gqsoqqk": {
         type: "work",
@@ -1905,6 +1949,9 @@
       }
       if (start.includes("2026-12-04") || start.includes("2026-12-05") || start.includes("2026-12-06") || start.includes("2026-12-12") || title.includes("武陵") || title.includes("池有") || title.includes("品田")) {
         return EVENT_RUNDOWNS["bousrh0aubg3rbogbqh0h9lctk"];
+      }
+      if (title.includes("漢彌敦")) {
+        return EVENT_RUNDOWNS["hotel_20261219_hamilton"];
       }
       if (start.includes("2026-12-19") || title.includes("12/19") || title.includes("靜心") || title.includes("大院子")) {
         return EVENT_RUNDOWNS["hosp9mmqthtqtldpru7gqsoqqk"];
