@@ -803,7 +803,7 @@
     // 密碼 SHA-256 Hash ("0310" 的 Hash 值)
     const AUTH_HASH = "408a5ee676694af19215cb22b2cd871e39c693f907933583ece00eda8d73ee16";
     const STORAGE_KEY = "schedule_auth_token_0310";
-    const CACHE_EVENTS_KEY = "schedule_cached_events_v13";
+    const CACHE_EVENTS_KEY = "schedule_cached_events_v14";
 
     // Google Apps Script 即時同步 API 網址
     let GAS_API_URL = localStorage.getItem("gas_api_url") || "https://script.google.com/macros/s/AKfycbxUsCofRyThB4b66SUp28wjCg78KRc3hS8eKgZi_jXVJTNvLlsWagSdIPqDDm4XLCU5/exec";
@@ -942,6 +942,17 @@
         calLink: "https://calendar.google.com/calendar/r/eventedit/cg2gjc112l5i2i3cqqr34c3334"
       },
       {
+        id: "wedding_20270117_changhua",
+        title: "彰化訂結婚+午宴 (前一晚要下彰化)",
+        category: "拍攝工作",
+        type: "work",
+        startDate: "2027-01-17T00:00:00",
+        endDate: "2027-01-18T00:00:00",
+        dateString: "2027/01/17 (日) (1/16 前一晚下彰化)",
+        location: "彰化",
+        calLink: "https://calendar.google.com/calendar/r/eventedit?text=%E5%BD%B0%E5%8C%96%E8%A8%82%E7%B5%90%E5%A9%9A%2B%E5%8D%88%E5%AE%B4+%28%E5%89%8D%E4%B8%80%E6%99%9A%E8%A6%81%E4%B8%8B%E5%BD%B0%E5%8C%96%29&dates=20270117/20270118&location=%E5%BD%B0%E5%8C%96"
+      },
+      {
         id: "re36eiur2a7jjqvubvhbbbtab0",
         title: "純午宴",
         category: "拍攝工作",
@@ -958,7 +969,7 @@
 
     // 嘗試從 localStorage 載入先前的快取資料並與最新程式碼智慧校準 (絕不覆蓋最新設定)
     try {
-      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10", "schedule_cached_events_v11", "schedule_cached_events_v12"].forEach(k => {
+      ["schedule_cached_events_v1", "schedule_cached_events_v2", "schedule_cached_events_v3", "schedule_cached_events_v4", "schedule_cached_events_v5", "schedule_cached_events_v6", "schedule_cached_events_v7", "schedule_cached_events_v8", "schedule_cached_events_v9", "schedule_cached_events_v10", "schedule_cached_events_v11", "schedule_cached_events_v12", "schedule_cached_events_v13"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
 
@@ -1445,6 +1456,19 @@
             const hamiltonDefault = DEFAULT_EVENTS.find(e => e.id === "hotel_20261219_hamilton");
             if (hamiltonDefault) {
               EVENTS_DATA.push(JSON.parse(JSON.stringify(hamiltonDefault)));
+            }
+          }
+
+          // 確保 2027/01/17 彰化訂結婚+午宴行程必定保留（避免被 Google 日曆同步洗掉）
+          const hasChanghua = EVENTS_DATA.some(e =>
+            e.id === "wedding_20270117_changhua" ||
+            String(e.startDate || "").includes("2027-01-17") ||
+            (e.title && e.title.includes("彰化"))
+          );
+          if (!hasChanghua) {
+            const changhuaDefault = DEFAULT_EVENTS.find(e => e.id === "wedding_20270117_changhua");
+            if (changhuaDefault) {
+              EVENTS_DATA.push(JSON.parse(JSON.stringify(changhuaDefault)));
             }
           }
 
