@@ -3194,7 +3194,7 @@
     }
 
     // ==================== 拍攝案件收款管理分頁核心邏輯 ====================
-    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v3";
+    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v4";
     let currentMainTab = "schedule";
     let currentPaymentFilter = "all";
 
@@ -3217,7 +3217,7 @@
         fee: 20800,
         deposit: 3800,
         settled: false,
-        note: "含車馬費 $500 ｜ 台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳"
+        note: "含車馬費 $2,000 ｜ 台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳"
       },
       {
         id: "pay_20270117_changhua",
@@ -3257,8 +3257,8 @@
             return parsed.filter(p => !p.date || p.date >= todayStr);
           }
         }
-        // 向下相容：若有舊版 v2 / v1 資料，移除已過期案件，保留手動新增案件，並同步最新預設金額
-        const oldSaved = localStorage.getItem("mrq_payments_records_v2") || localStorage.getItem("mrq_payments_records_v1");
+        // 向下相容：若有舊版 v3 / v2 / v1 資料，移除已過期案件，保留手動新增案件，並同步最新預設金額
+        const oldSaved = localStorage.getItem("mrq_payments_records_v3") || localStorage.getItem("mrq_payments_records_v2") || localStorage.getItem("mrq_payments_records_v1");
         if (oldSaved) {
           const oldParsed = JSON.parse(oldSaved);
           if (Array.isArray(oldParsed)) {
@@ -3283,6 +3283,7 @@
               }
             });
             localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(merged));
+            localStorage.removeItem("mrq_payments_records_v3");
             localStorage.removeItem("mrq_payments_records_v2");
             localStorage.removeItem("mrq_payments_records_v1");
             return merged;
