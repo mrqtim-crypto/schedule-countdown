@@ -3194,11 +3194,21 @@
     }
 
     // ==================== 拍攝案件收款管理分頁核心邏輯 ====================
-    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v2";
+    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v3";
     let currentMainTab = "schedule";
     let currentPaymentFilter = "all";
 
     const DEFAULT_PAYMENTS = [
+      {
+        id: "pay_20261219_jingxin",
+        date: "2026-12-19",
+        category: "活動拍攝",
+        title: "2026 靜心同學會（大院子老屋餐廳）",
+        fee: 5400,
+        deposit: 0,
+        settled: false,
+        note: "未收訂金 ｜ 11:15 抵達拍攝（11:30–14:30）"
+      },
       {
         id: "pay_20261220_linpalace",
         date: "2026-12-20",
@@ -3208,16 +3218,6 @@
         deposit: 3800,
         settled: false,
         note: "含車馬費 $500 ｜ 台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳"
-      },
-      {
-        id: "pay_20261219_jingxin",
-        date: "2026-12-19",
-        category: "活動拍攝",
-        title: "2026 靜心同學會（大院子老屋餐廳）",
-        fee: 0,
-        deposit: 0,
-        settled: false,
-        note: "11:15 抵達拍攝（11:30–14:30）"
       },
       {
         id: "pay_20270117_changhua",
@@ -3238,63 +3238,58 @@
         deposit: 2800,
         settled: false,
         note: "含車馬費 $500"
-      },
-      {
-        id: "pay_20261129_victoria",
-        date: "2026-11-29",
-        category: "婚禮紀錄",
-        title: "台北維多麗亞酒店（王萬理 ＆ 陳奕淳）",
-        fee: 0,
-        deposit: 0,
-        settled: true,
-        note: "訂婚儀式＋證婚＋晚宴"
-      },
-      {
-        id: "pay_20261108_meinong",
-        date: "2026-11-08",
-        category: "婚禮紀錄",
-        title: "高雄美濃迎娶+午宴（詹玉楨 ＆ 溫帛倫）",
-        fee: 0,
-        deposit: 0,
-        settled: true,
-        note: "美濃阿海餐廳"
       }
     ];
 
     let PAYMENTS_DATA = loadPaymentsData();
 
     function loadPaymentsData() {
+      const todayStr = (() => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      })();
+
       try {
         const saved = localStorage.getItem(PAYMENTS_STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) {
+            return parsed.filter(p => !p.date || p.date >= todayStr);
+          }
         }
-        // 向下相容：若有舊版 v1 資料，保留使用者手動新增的紀錄，並同步最新系統預設金額
-        const oldSaved = localStorage.getItem("mrq_payments_records_v1");
+        // 向下相容：若有舊版 v2 / v1 資料，移除已過期案件，保留手動新增案件，並同步最新預設金額
+        const oldSaved = localStorage.getItem("mrq_payments_records_v2") || localStorage.getItem("mrq_payments_records_v1");
         if (oldSaved) {
           const oldParsed = JSON.parse(oldSaved);
           if (Array.isArray(oldParsed)) {
             const defMap = new Map(DEFAULT_PAYMENTS.map(p => [p.id, p]));
-            const merged = oldParsed.map(item => {
-              if (defMap.has(item.id)) {
-                const def = defMap.get(item.id);
-                return {
-                  ...item,
-                  fee: def.fee > 0 ? def.fee : item.fee,
-                  deposit: def.deposit > 0 ? def.deposit : item.deposit,
-                  note: def.fee > 0 ? def.note : item.note
-                };
+            const merged = oldParsed
+              .filter(item => !item.date || item.date >= todayStr)
+              .map(item => {
+                if (defMap.has(item.id)) {
+                  const def = defMap.get(item.id);
+                  return {
+                    ...item,
+                    fee: def.fee > 0 ? def.fee : item.fee,
+                    deposit: def.deposit > 0 ? def.deposit : item.deposit,
+                    note: def.fee > 0 ? def.note : item.note
+                  };
+                }
+                return item;
+              });
+            DEFAULT_PAYMENTS.forEach(def => {
+              if (!merged.some(m => m.id === def.id) && (!def.date || def.date >= todayStr)) {
+                merged.push(JSON.parse(JSON.stringify(def)));
               }
-              return item;
             });
             localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(merged));
+            localStorage.removeItem("mrq_payments_records_v2");
             localStorage.removeItem("mrq_payments_records_v1");
             return merged;
           }
         }
       } catch (_) {}
-      return JSON.parse(JSON.stringify(DEFAULT_PAYMENTS));
+      return JSON.parse(JSON.stringify(DEFAULT_PAYMENTS)).filter(p => !p.date || p.date >= todayStr);
     }
 
     function savePaymentsData() {
@@ -3363,8 +3358,8 @@
       const unpaidTabBadge = document.getElementById("unpaidTabBadge");
       if (!list) return;
 
-      // 依日期由近到遠排序（最新／未來在前）
-      const sorted = [...PAYMENTS_DATA].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      // 依日期由近到遠排序（最近要拍攝收款的在前）
+      const sorted = [...PAYMENTS_DATA].sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
 
       // 更新未結清徽章數量
       const unpaidCount = sorted.filter(p => !p.settled).length;
