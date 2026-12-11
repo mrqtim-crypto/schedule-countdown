@@ -471,6 +471,78 @@
     }
     .animate-spin { animation: spin 0.9s linear infinite; }
 
+    /* 主分頁切換列 (iOS Segmented Control 風格) */
+    .main-tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      background-color: #f1f5f9;
+      padding: 0.3rem;
+      border-radius: 0.95rem;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+    .main-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.72rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #64748b;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .main-tab-btn.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 收款統計卡片與表單樣式 */
+    .pay-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .pay-stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 0.85rem 0.75rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .pay-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 16px; /* 防止 iOS Safari 自動縮放 */
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pay-input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+    .pay-amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 0.85rem;
+      padding: 0.65rem 0.75rem;
+      margin-top: 0.75rem;
+    }
+
     /* 隱藏滾動條但保持滾動 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -654,6 +726,22 @@
     </header>
 
     <main class="flex-1">
+
+      <!-- ==================== 頂部主分頁切換列 (行程倒數 / 案件收款) ==================== -->
+      <nav class="main-tab-bar" aria-label="主分頁切換">
+        <button id="tabBtn-schedule" type="button" onclick="switchMainTab('schedule')" class="main-tab-btn active">
+          <span>📅</span>
+          <span>行程倒數</span>
+        </button>
+        <button id="tabBtn-payments" type="button" onclick="switchMainTab('payments')" class="main-tab-btn">
+          <span>💰</span>
+          <span>案件收款</span>
+          <span id="unpaidTabBadge" class="hidden" style="font-size: 0.6875rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 9999px; background-color: #ffe4e6; color: #e11d48;">0</span>
+        </button>
+      </nav>
+
+      <!-- ==================== 分頁 1：行程倒數 (月曆 + 待辦清單) ==================== -->
+      <div id="scheduleTabView">
       
       <!-- ==================== 當月份月曆區塊 ==================== -->
       <section id="calendarSection" class="white-card rounded-2xl p-4 sm:p-5 mb-8 relative">
@@ -733,6 +821,71 @@
         </div>
       </section>
 
+      </div> <!-- End of scheduleTabView -->
+
+      <!-- ==================== 分頁 2：拍攝案件收款管理 ==================== -->
+      <div id="paymentsTabView" class="hidden">
+        <!-- 財務總覽三卡片 -->
+        <div class="pay-summary-grid">
+          <div class="pay-stat-card">
+            <div style="font-size: 0.6875rem; font-weight: 600; color: #64748b;">總服務費用</div>
+            <div id="payTotalFee" class="font-mono" style="font-size: 1rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">$0</div>
+          </div>
+          <div class="pay-stat-card">
+            <div style="font-size: 0.6875rem; font-weight: 600; color: #059669;">已收金額</div>
+            <div id="payTotalReceived" class="font-mono" style="font-size: 1rem; font-weight: 800; color: #059669; margin-top: 0.25rem;">$0</div>
+          </div>
+          <div class="pay-stat-card" style="background: #fff1f2; border-color: #fecdd3;">
+            <div style="font-size: 0.6875rem; font-weight: 700; color: #be123c;">待收尾款</div>
+            <div id="payTotalBalance" class="font-mono" style="font-size: 1rem; font-weight: 800; color: #e11d48; margin-top: 0.25rem;">$0</div>
+          </div>
+        </div>
+
+        <!-- 標題與新增操作列 -->
+        <div class="flex items-center justify-between mb-3 px-1 gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">拍攝案件收款明細</h2>
+            <span id="paymentCountBadge" class="text-xs text-slate-400 font-medium"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="copyPaymentsSummary(this)"
+              class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold shadow-sm active:scale-95 transition"
+              style="cursor: pointer;"
+              title="複製目前收款清單為純文字備份"
+            >
+              📋 複製帳目
+            </button>
+            <button
+              type="button"
+              onclick="openPaymentModal()"
+              class="px-3.5 py-1.5 rounded-xl text-white text-xs font-bold shadow-sm active:scale-95 transition"
+              style="background-color: #0f172a; cursor: pointer;"
+            >
+              ＋ 新增案件
+            </button>
+          </div>
+        </div>
+
+        <!-- 案件類型篩選膠囊 -->
+        <div class="flex items-center gap-2 mb-4 overflow-x-auto pb-1 no-scrollbar">
+          <button id="payFilter-all" onclick="setPaymentFilter('all')" class="filter-pill active">全部</button>
+          <button id="payFilter-wedding" onclick="setPaymentFilter('婚禮紀錄')" class="filter-pill">🌸 婚禮紀錄</button>
+          <button id="payFilter-space" onclick="setPaymentFilter('空間拍攝')" class="filter-pill">🏠 空間拍攝</button>
+          <button id="payFilter-event" onclick="setPaymentFilter('活動拍攝')" class="filter-pill">📸 活動 / 其他</button>
+          <button id="payFilter-unpaid" onclick="setPaymentFilter('unpaid')" class="filter-pill">⏳ 未結清</button>
+        </div>
+
+        <!-- 收款案件清單 -->
+        <div id="paymentsList" class="space-y-4"></div>
+
+        <!-- 空白提示 -->
+        <div id="paymentsEmptyState" class="hidden text-center py-14">
+          <p class="text-slate-500 text-sm font-medium">此分類目前沒有收款紀錄，點擊右上方「＋ 新增案件」建立！</p>
+        </div>
+      </div> <!-- End of paymentsTabView -->
+
     </main>
 
     <!-- Footer -->
@@ -787,6 +940,76 @@
       <div id="rdModalBody" style="overflow-y: auto; padding: 1.25rem; padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 24px)); -webkit-overflow-scrolling: touch;">
         <!-- 動態渲染詳細內容 -->
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增 / 編輯案件收款彈窗 ==================== -->
+  <div id="paymentModal" class="hidden" style="position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center;">
+    <div onclick="closePaymentModal()" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"></div>
+    <div style="position: relative; z-index: 75; width: 100%; max-width: 34rem; max-height: 92vh; overflow-y: auto; background: #ffffff; border-top-left-radius: 1.5rem; border-top-right-radius: 1.5rem; padding: 1.25rem 1.25rem 2rem 1.25rem; box-shadow: 0 -10px 35px rgba(0,0,0,0.16); -webkit-overflow-scrolling: touch;">
+      <div style="width: 2.5rem; height: 0.25rem; background-color: #cbd5e1; border-radius: 9999px; margin: 0 auto 0.75rem auto;"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="paymentModalTitle" class="text-lg font-extrabold text-slate-900">新增拍攝收款案件</h3>
+        <button type="button" onclick="closePaymentModal()" style="width: 2rem; height: 2rem; border-radius: 9999px; background: #f1f5f9; color: #64748b; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+      </div>
+
+      <form id="paymentForm" onsubmit="savePaymentRecord(event)" class="space-y-3.5">
+        <input type="hidden" id="payEditId" value="">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">拍攝日期 *</label>
+            <input type="date" id="payDate" required class="pay-input">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">拍攝類型 *</label>
+            <select id="payCategory" class="pay-input">
+              <option value="婚禮紀錄">🌸 婚禮紀錄</option>
+              <option value="空間拍攝">🏠 空間拍攝</option>
+              <option value="活動拍攝">📸 活動拍攝</option>
+              <option value="商業人像">✨ 商業 / 人像</option>
+              <option value="其他">📁 其他</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">案件名稱 / 客戶 *</label>
+          <input type="text" id="payTitle" required placeholder="例如：台中林皇宮結婚迎娶+午宴 / XX 室內空間拍攝" class="pay-input">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">服務費用 ($)</label>
+            <input type="number" id="payFee" min="0" step="1" placeholder="0" oninput="updatePaymentBalancePreview()" class="pay-input font-mono">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">已收訂金 ($)</label>
+            <input type="number" id="payDeposit" min="0" step="1" placeholder="0" oninput="updatePaymentBalancePreview()" class="pay-input font-mono">
+          </div>
+        </div>
+
+        <!-- 尾款自動試算條 -->
+        <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 0.85rem; padding: 0.7rem 0.9rem; display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 0.75rem; font-weight: 700; color: #9f1239;">自動計算尾款</span>
+          <span id="payBalancePreview" class="font-mono" style="font-size: 1.05rem; font-weight: 800; color: #e11d48;">$0</span>
+        </div>
+
+        <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700" style="cursor: pointer; padding: 0.25rem 0;">
+          <input type="checkbox" id="paySettled" onchange="updatePaymentBalancePreview()" style="width: 1rem; height: 1rem; accent-color: #059669;">
+          <span>尾款已收齊（標記為「✅ 已結清」）</span>
+        </label>
+
+        <div>
+          <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">備註</label>
+          <textarea id="payNote" rows="2" placeholder="例如：含車馬費、尾款當日現金、匯款帳號後五碼、空間拍攝坪數..." class="pay-input" style="resize: vertical;"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" onclick="closePaymentModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold" style="border: none; cursor: pointer;">取消</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl text-white text-sm font-bold shadow-sm" style="background-color: #0f172a; border: none; cursor: pointer;">儲存案件</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1092,6 +1315,7 @@
       document.getElementById("mainDashboard").classList.remove("hidden");
       renderPortal();
       renderCalendar(currentCalYear, currentCalMonth);
+      if (typeof renderPayments === "function") renderPayments();
       setupCalendarGestures();
       startTimers();
       fetchLiveCalendarEvents();
@@ -2967,6 +3191,400 @@
           span.style.fontSize = "0.75rem";
         }
       }
+    }
+
+    // ==================== 拍攝案件收款管理分頁核心邏輯 ====================
+    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v1";
+    let currentMainTab = "schedule";
+    let currentPaymentFilter = "all";
+
+    const DEFAULT_PAYMENTS = [
+      {
+        id: "pay_20261220_linpalace",
+        date: "2026-12-20",
+        category: "婚禮紀錄",
+        title: "台中結婚迎娶+午宴（何俊陞 ＆ 邱英華）",
+        fee: 0,
+        deposit: 0,
+        settled: false,
+        note: "台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳（點「編輯」填入服務費用與訂金）"
+      },
+      {
+        id: "pay_20261219_jingxin",
+        date: "2026-12-19",
+        category: "活動拍攝",
+        title: "2026 靜心同學會（大院子老屋餐廳）",
+        fee: 0,
+        deposit: 0,
+        settled: false,
+        note: "11:15 抵達拍攝（11:30–14:30）"
+      },
+      {
+        id: "pay_20270117_changhua",
+        date: "2027-01-17",
+        category: "婚禮紀錄",
+        title: "彰化訂結婚+午宴",
+        fee: 0,
+        deposit: 0,
+        settled: false,
+        note: "1/16 前一晚下彰化"
+      },
+      {
+        id: "pay_20270425_palais",
+        date: "2027-04-25",
+        category: "婚禮紀錄",
+        title: "君品酒店（京站）純午宴",
+        fee: 0,
+        deposit: 0,
+        settled: false,
+        note: ""
+      },
+      {
+        id: "pay_20261129_victoria",
+        date: "2026-11-29",
+        category: "婚禮紀錄",
+        title: "台北維多麗亞酒店（王萬理 ＆ 陳奕淳）",
+        fee: 0,
+        deposit: 0,
+        settled: true,
+        note: "訂婚儀式＋證婚＋晚宴"
+      },
+      {
+        id: "pay_20261108_meinong",
+        date: "2026-11-08",
+        category: "婚禮紀錄",
+        title: "高雄美濃迎娶+午宴（詹玉楨 ＆ 溫帛倫）",
+        fee: 0,
+        deposit: 0,
+        settled: true,
+        note: "美濃阿海餐廳"
+      }
+    ];
+
+    let PAYMENTS_DATA = loadPaymentsData();
+
+    function loadPaymentsData() {
+      try {
+        const saved = localStorage.getItem(PAYMENTS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PAYMENTS));
+    }
+
+    function savePaymentsData() {
+      try {
+        localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(PAYMENTS_DATA));
+      } catch (_) {}
+    }
+
+    function formatCurrency(num) {
+      const n = Number(num) || 0;
+      return "$" + n.toLocaleString("zh-TW");
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const scheduleView = document.getElementById("scheduleTabView");
+      const paymentsView = document.getElementById("paymentsTabView");
+      const btnSchedule = document.getElementById("tabBtn-schedule");
+      const btnPayments = document.getElementById("tabBtn-payments");
+
+      if (tab === "payments") {
+        if (scheduleView) scheduleView.classList.add("hidden");
+        if (paymentsView) paymentsView.classList.remove("hidden");
+        if (btnSchedule) btnSchedule.classList.remove("active");
+        if (btnPayments) btnPayments.classList.add("active");
+        renderPayments();
+      } else {
+        if (paymentsView) paymentsView.classList.add("hidden");
+        if (scheduleView) scheduleView.classList.remove("hidden");
+        if (btnPayments) btnPayments.classList.remove("active");
+        if (btnSchedule) btnSchedule.classList.add("active");
+      }
+    }
+
+    function setPaymentFilter(filter) {
+      currentPaymentFilter = filter;
+      const map = {
+        all: "payFilter-all",
+        "婚禮紀錄": "payFilter-wedding",
+        "空間拍攝": "payFilter-space",
+        "活動拍攝": "payFilter-event",
+        unpaid: "payFilter-unpaid"
+      };
+      Object.keys(map).forEach(key => {
+        const el = document.getElementById(map[key]);
+        if (el) {
+          if (key === filter) el.classList.add("active");
+          else el.classList.remove("active");
+        }
+      });
+      renderPayments();
+    }
+
+    function getCategoryStyle(cat) {
+      if (cat === "婚禮紀錄") return { icon: "🌸", bg: "#fff1f2", color: "#be123c", border: "#fecdd3" };
+      if (cat === "空間拍攝") return { icon: "🏠", bg: "#f0f9ff", color: "#0369a1", border: "#bae6fd" };
+      if (cat === "活動拍攝") return { icon: "📸", bg: "#fefce8", color: "#a16207", border: "#fef08a" };
+      if (cat === "商業人像") return { icon: "✨", bg: "#f5f3ff", color: "#6d28d9", border: "#ddd6fe" };
+      return { icon: "📁", bg: "#f8fafc", color: "#475569", border: "#e2e8f0" };
+    }
+
+    function renderPayments() {
+      const list = document.getElementById("paymentsList");
+      const empty = document.getElementById("paymentsEmptyState");
+      const countBadge = document.getElementById("paymentCountBadge");
+      const unpaidTabBadge = document.getElementById("unpaidTabBadge");
+      if (!list) return;
+
+      // 依日期由近到遠排序（最新／未來在前）
+      const sorted = [...PAYMENTS_DATA].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+      // 更新未結清徽章數量
+      const unpaidCount = sorted.filter(p => !p.settled).length;
+      if (unpaidTabBadge) {
+        if (unpaidCount > 0) {
+          unpaidTabBadge.textContent = unpaidCount;
+          unpaidTabBadge.classList.remove("hidden");
+        } else {
+          unpaidTabBadge.classList.add("hidden");
+        }
+      }
+
+      // 篩選
+      const filtered = sorted.filter(p => {
+        if (currentPaymentFilter === "all") return true;
+        if (currentPaymentFilter === "unpaid") return !p.settled;
+        if (currentPaymentFilter === "活動拍攝") return p.category !== "婚禮紀錄" && p.category !== "空間拍攝";
+        return p.category === currentPaymentFilter;
+      });
+
+      // 計算財務統計（依目前篩選結果加總）
+      let sumFee = 0;
+      let sumReceived = 0;
+      let sumBalance = 0;
+      filtered.forEach(p => {
+        const fee = Number(p.fee) || 0;
+        const deposit = Number(p.deposit) || 0;
+        const balance = p.settled ? 0 : Math.max(0, fee - deposit);
+        const received = p.settled ? fee : deposit;
+        sumFee += fee;
+        sumReceived += received;
+        sumBalance += balance;
+      });
+
+      const elFee = document.getElementById("payTotalFee");
+      const elRec = document.getElementById("payTotalReceived");
+      const elBal = document.getElementById("payTotalBalance");
+      if (elFee) elFee.textContent = formatCurrency(sumFee);
+      if (elRec) elRec.textContent = formatCurrency(sumReceived);
+      if (elBal) elBal.textContent = formatCurrency(sumBalance);
+      if (countBadge) countBadge.textContent = `共 ${filtered.length} 筆`;
+
+      list.innerHTML = "";
+      if (filtered.length === 0) {
+        if (empty) empty.classList.remove("hidden");
+        return;
+      }
+      if (empty) empty.classList.add("hidden");
+
+      const fragment = document.createDocumentFragment();
+      filtered.forEach(p => {
+        const fee = Number(p.fee) || 0;
+        const deposit = Number(p.deposit) || 0;
+        const balance = p.settled ? 0 : Math.max(0, fee - deposit);
+        const st = getCategoryStyle(p.category);
+        const dateDisplay = (p.date || "").replace(/-/g, "/");
+
+        const card = document.createElement("div");
+        card.className = "white-card rounded-2xl p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span class="font-mono text-xs font-bold text-slate-500">${dateDisplay}</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border};">
+                  <span>${st.icon}</span><span>${p.category}</span>
+                </span>
+                ${p.settled
+                  ? `<span style="font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">✅ 已結清</span>`
+                  : `<span style="font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;">⏳ 待收尾款</span>`
+                }
+              </div>
+              <h3 class="text-base font-bold text-slate-900 leading-snug break-words">${escapeHtml(p.title)}</h3>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" onclick="openPaymentModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold" style="border: none; cursor: pointer;">編輯</button>
+              <button type="button" onclick="deletePaymentRecord('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-50 text-slate-400 hover:text-rose-600 text-xs" style="border: none; cursor: pointer;" title="刪除此筆">🗑️</button>
+            </div>
+          </div>
+
+          <div class="pay-amount-grid">
+            <div>
+              <div style="font-size: 0.6875rem; color: #64748b; font-weight: 600;">服務費用</div>
+              <div class="font-mono" style="font-size: 0.9rem; font-weight: 800; color: #0f172a; margin-top: 0.15rem;">${formatCurrency(fee)}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.6875rem; color: #059669; font-weight: 600;">已收訂金</div>
+              <div class="font-mono" style="font-size: 0.9rem; font-weight: 800; color: #059669; margin-top: 0.15rem;">${formatCurrency(p.settled ? fee : deposit)}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.6875rem; color: ${balance > 0 ? '#be123c' : '#64748b'}; font-weight: 600;">尾款</div>
+              <div class="font-mono" style="font-size: 0.9rem; font-weight: 800; color: ${balance > 0 ? '#e11d48' : '#94a3b8'}; margin-top: 0.15rem;">${formatCurrency(balance)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
+            <div class="text-xs text-slate-500 flex-1 leading-relaxed break-words">
+              ${p.note ? `<span class="font-bold text-slate-600">備註：</span>${escapeHtml(p.note)}` : '<span class="text-slate-300">無備註</span>'}
+            </div>
+            <button
+              type="button"
+              onclick="togglePaymentSettled('${p.id}')"
+              class="text-xs font-bold px-2.5 py-1 rounded-lg flex-shrink-0 transition"
+              style="cursor: pointer; border: 1px solid ${p.settled ? '#e2e8f0' : '#a7f3d0'}; background: ${p.settled ? '#f8fafc' : '#ecfdf5'}; color: ${p.settled ? '#64748b' : '#059669'};"
+            >
+              ${p.settled ? '改回未結清' : '✓ 標記已結清'}
+            </button>
+          </div>
+        `;
+        fragment.appendChild(card);
+      });
+      list.appendChild(fragment);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openPaymentModal(editId) {
+      const modal = document.getElementById("paymentModal");
+      const titleEl = document.getElementById("paymentModalTitle");
+      if (!modal) return;
+
+      if (editId) {
+        const target = PAYMENTS_DATA.find(p => p.id === editId);
+        if (!target) return;
+        titleEl.textContent = "編輯案件收款資訊";
+        document.getElementById("payEditId").value = target.id;
+        document.getElementById("payDate").value = target.date || "";
+        document.getElementById("payCategory").value = target.category || "婚禮紀錄";
+        document.getElementById("payTitle").value = target.title || "";
+        document.getElementById("payFee").value = target.fee || "";
+        document.getElementById("payDeposit").value = target.deposit || "";
+        document.getElementById("paySettled").checked = !!target.settled;
+        document.getElementById("payNote").value = target.note || "";
+      } else {
+        titleEl.textContent = "新增拍攝收款案件";
+        document.getElementById("payEditId").value = "";
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        document.getElementById("payDate").value = `${yyyy}-${mm}-${dd}`;
+        document.getElementById("payCategory").value = currentPaymentFilter === "空間拍攝" ? "空間拍攝" : "婚禮紀錄";
+        document.getElementById("payTitle").value = "";
+        document.getElementById("payFee").value = "";
+        document.getElementById("payDeposit").value = "";
+        document.getElementById("paySettled").checked = false;
+        document.getElementById("payNote").value = "";
+      }
+
+      updatePaymentBalancePreview();
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById("paymentModal");
+      if (modal) modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function updatePaymentBalancePreview() {
+      const fee = Number(document.getElementById("payFee").value) || 0;
+      const deposit = Number(document.getElementById("payDeposit").value) || 0;
+      const settled = document.getElementById("paySettled").checked;
+      const balance = settled ? 0 : Math.max(0, fee - deposit);
+      const el = document.getElementById("payBalancePreview");
+      if (el) {
+        el.textContent = settled ? "$0（已結清）" : formatCurrency(balance);
+        el.style.color = settled ? "#059669" : "#e11d48";
+      }
+    }
+
+    function savePaymentRecord(e) {
+      e.preventDefault();
+      const editId = document.getElementById("payEditId").value;
+      const record = {
+        id: editId || ("pay_" + Date.now()),
+        date: document.getElementById("payDate").value,
+        category: document.getElementById("payCategory").value,
+        title: document.getElementById("payTitle").value.trim(),
+        fee: Number(document.getElementById("payFee").value) || 0,
+        deposit: Number(document.getElementById("payDeposit").value) || 0,
+        settled: document.getElementById("paySettled").checked,
+        note: document.getElementById("payNote").value.trim()
+      };
+
+      if (editId) {
+        const idx = PAYMENTS_DATA.findIndex(p => p.id === editId);
+        if (idx >= 0) PAYMENTS_DATA[idx] = record;
+        else PAYMENTS_DATA.push(record);
+      } else {
+        PAYMENTS_DATA.push(record);
+      }
+
+      savePaymentsData();
+      closePaymentModal();
+      renderPayments();
+      showShareToast(editId ? "已更新案件收款 ✓" : "已新增案件收款 ✓");
+    }
+
+    function togglePaymentSettled(id) {
+      const target = PAYMENTS_DATA.find(p => p.id === id);
+      if (!target) return;
+      target.settled = !target.settled;
+      savePaymentsData();
+      renderPayments();
+      showShareToast(target.settled ? "已標記為結清 ✓" : "已改回待收尾款");
+    }
+
+    function deletePaymentRecord(id) {
+      const target = PAYMENTS_DATA.find(p => p.id === id);
+      if (!target) return;
+      if (!confirm(`確定要刪除「${target.title}」的收款紀錄嗎？`)) return;
+      PAYMENTS_DATA = PAYMENTS_DATA.filter(p => p.id !== id);
+      savePaymentsData();
+      renderPayments();
+      showShareToast("已刪除收款紀錄");
+    }
+
+    function copyPaymentsSummary(btnElem) {
+      const sorted = [...PAYMENTS_DATA].sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      let text = "【Mr.Q photography 拍攝案件收款總表】\n\n";
+      let totalFee = 0, totalRec = 0, totalBal = 0;
+      sorted.forEach(p => {
+        const fee = Number(p.fee) || 0;
+        const deposit = Number(p.deposit) || 0;
+        const bal = p.settled ? 0 : Math.max(0, fee - deposit);
+        const rec = p.settled ? fee : deposit;
+        totalFee += fee; totalRec += rec; totalBal += bal;
+        text += `${(p.date || "").replace(/-/g, "/")}｜${p.category}｜${p.title}\n`;
+        text += `  費用：${formatCurrency(fee)}｜已收：${formatCurrency(rec)}｜尾款：${formatCurrency(bal)}${p.settled ? '（已結清）' : ''}\n`;
+        if (p.note) text += `  備註：${p.note}\n`;
+        text += "\n";
+      });
+      text += `——————————\n總費用：${formatCurrency(totalFee)}\n已實收：${formatCurrency(totalRec)}\n待收尾款：${formatCurrency(totalBal)}`;
+      copyToClipboard(text, btnElem);
+      showShareToast("已複製完整收款帳目 ✓");
     }
   </script>
 </body>
