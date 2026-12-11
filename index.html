@@ -3194,7 +3194,7 @@
     }
 
     // ==================== 拍攝案件收款管理分頁核心邏輯 ====================
-    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v1";
+    const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v2";
     let currentMainTab = "schedule";
     let currentPaymentFilter = "all";
 
@@ -3204,10 +3204,10 @@
         date: "2026-12-20",
         category: "婚禮紀錄",
         title: "台中結婚迎娶+午宴（何俊陞 ＆ 邱英華）",
-        fee: 0,
-        deposit: 0,
+        fee: 20800,
+        deposit: 3800,
         settled: false,
-        note: "台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳（點「編輯」填入服務費用與訂金）"
+        note: "含車馬費 $500 ｜ 台中林酒店 ➔ 太平男方家 ➔ 台中林皇宮白珍珠廳"
       },
       {
         id: "pay_20261219_jingxin",
@@ -3234,10 +3234,10 @@
         date: "2027-04-25",
         category: "婚禮紀錄",
         title: "君品酒店（京站）純午宴",
-        fee: 0,
-        deposit: 0,
+        fee: 16300,
+        deposit: 2800,
         settled: false,
-        note: ""
+        note: "含車馬費 $500"
       },
       {
         id: "pay_20261129_victoria",
@@ -3269,6 +3269,29 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) return parsed;
+        }
+        // 向下相容：若有舊版 v1 資料，保留使用者手動新增的紀錄，並同步最新系統預設金額
+        const oldSaved = localStorage.getItem("mrq_payments_records_v1");
+        if (oldSaved) {
+          const oldParsed = JSON.parse(oldSaved);
+          if (Array.isArray(oldParsed)) {
+            const defMap = new Map(DEFAULT_PAYMENTS.map(p => [p.id, p]));
+            const merged = oldParsed.map(item => {
+              if (defMap.has(item.id)) {
+                const def = defMap.get(item.id);
+                return {
+                  ...item,
+                  fee: def.fee > 0 ? def.fee : item.fee,
+                  deposit: def.deposit > 0 ? def.deposit : item.deposit,
+                  note: def.fee > 0 ? def.note : item.note
+                };
+              }
+              return item;
+            });
+            localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(merged));
+            localStorage.removeItem("mrq_payments_records_v1");
+            return merged;
+          }
         }
       } catch (_) {}
       return JSON.parse(JSON.stringify(DEFAULT_PAYMENTS));
