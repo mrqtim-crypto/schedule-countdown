@@ -471,13 +471,13 @@
     }
     .animate-spin { animation: spin 0.9s linear infinite; }
 
-    /* 主分頁切換列 (iOS Segmented Control 風格) */
+    /* 主分頁切換列 (iOS Segmented Control 3 分頁風格) */
     .main-tab-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.35rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem;
       background-color: #f1f5f9;
-      padding: 0.3rem;
+      padding: 0.28rem;
       border-radius: 0.95rem;
       border: 1px solid #e2e8f0;
       margin-bottom: 1.5rem;
@@ -486,21 +486,76 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      padding: 0.6rem 0.75rem;
+      gap: 0.3rem;
+      padding: 0.6rem 0.35rem;
       border-radius: 0.72rem;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       font-weight: 700;
       color: #64748b;
       background: transparent;
       border: none;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
     .main-tab-btn.active {
       background-color: #ffffff;
       color: #0f172a;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 方案 A：iOS 圓點月曆與點擊展開當日明細卡 */
+    .cal-dots-mobile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      min-height: 8px;
+    }
+    .cal-dot-item {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .cal-labels-desktop {
+      display: none;
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .cal-dots-mobile { display: none; }
+      .cal-labels-desktop { display: block; }
+    }
+    .cal-cell-selectable {
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .cal-cell-selectable:active {
+      transform: scale(0.95);
+    }
+    .cal-cell-selected {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18) !important;
+    }
+    .cal-cell-selected-purple {
+      border-color: #9333ea !important;
+      background-color: #faf5ff !important;
+      box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.18) !important;
+    }
+    .cal-day-detail {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 1rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* 收款統計卡片與表單樣式 */
@@ -727,16 +782,21 @@
 
     <main class="flex-1">
 
-      <!-- ==================== 頂部主分頁切換列 (行程倒數 / 案件收款) ==================== -->
+      <!-- ==================== 頂部主分頁切換列 (我的行程 / 另一半 / 案件收款) ==================== -->
       <nav class="main-tab-bar" aria-label="主分頁切換">
         <button id="tabBtn-schedule" type="button" onclick="switchMainTab('schedule')" class="main-tab-btn active">
           <span>📅</span>
-          <span>行程倒數</span>
+          <span>我的行程</span>
+        </button>
+        <button id="tabBtn-partner" type="button" onclick="switchMainTab('partner')" class="main-tab-btn">
+          <span>💜</span>
+          <span>另一半</span>
+          <span id="partnerTabBadge" class="hidden" style="font-size: 0.65rem; font-weight: 800; padding: 0.1rem 0.4rem; border-radius: 9999px; background-color: #f3e8ff; color: #7e22ce;">0</span>
         </button>
         <button id="tabBtn-payments" type="button" onclick="switchMainTab('payments')" class="main-tab-btn">
           <span>💰</span>
           <span>案件收款</span>
-          <span id="unpaidTabBadge" class="hidden" style="font-size: 0.6875rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 9999px; background-color: #ffe4e6; color: #e11d48;">0</span>
+          <span id="unpaidTabBadge" class="hidden" style="font-size: 0.65rem; font-weight: 800; padding: 0.1rem 0.4rem; border-radius: 9999px; background-color: #ffe4e6; color: #e11d48;">0</span>
         </button>
       </nav>
 
@@ -777,20 +837,22 @@
           <!-- Dynamically populated -->
         </div>
 
+        <!-- 方案 A：點擊日期立即展開當日行程明細卡 -->
+        <div id="calendarDayDetail" class="cal-day-detail hidden"></div>
+
         <!-- 圖例 -->
-        <div class="flex items-center gap-3 pt-3.5 mt-3.5 border-t border-slate-100 text-xs text-slate-500" style="font-size: 0.6875rem;">
-          <div class="flex items-center space-x-1.5">
-            <span class="rounded-full bg-rose-500" style="width: 0.5rem; height: 0.5rem;"></span>
-            <span>節慶假日</span>
+        <div class="flex items-center justify-between flex-wrap gap-2 pt-3.5 mt-3.5 border-t border-slate-100 text-xs text-slate-500" style="font-size: 0.6875rem;">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center space-x-1.5">
+              <span class="rounded-full bg-rose-500" style="width: 0.5rem; height: 0.5rem;"></span>
+              <span>節慶 / 工作</span>
+            </div>
+            <div class="flex items-center space-x-1.5">
+              <span class="rounded-full bg-sky-500" style="width: 0.5rem; height: 0.5rem;"></span>
+              <span>旅行</span>
+            </div>
           </div>
-          <div class="flex items-center space-x-1.5">
-            <span class="rounded-full bg-rose-500" style="width: 0.5rem; height: 0.5rem; background-color: #f43f5e;"></span>
-            <span>拍攝工作</span>
-          </div>
-          <div class="flex items-center space-x-1.5">
-            <span class="rounded-full bg-sky-500" style="width: 0.5rem; height: 0.5rem;"></span>
-            <span>旅行</span>
-          </div>
+          <span style="color: #94a3b8;">點日期看當日完整內容</span>
         </div>
       </section>
 
@@ -823,7 +885,97 @@
 
       </div> <!-- End of scheduleTabView -->
 
-      <!-- ==================== 分頁 2：拍攝案件收款管理 ==================== -->
+      <!-- ==================== 分頁 2：💜 另一半（TimeTree 獨立共用日曆與倒數） ==================== -->
+      <div id="partnerTabView" class="hidden">
+        <!-- 頂部同步狀態列 -->
+        <div class="white-card rounded-2xl px-4 py-3 mb-5 flex items-center justify-between gap-2 flex-wrap" style="background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%); border-color: #e9d5ff;">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="partnerSyncDot" class="inline-block rounded-full" style="width: 0.5rem; height: 0.5rem; background-color: #9333ea;"></span>
+            <div class="min-w-0">
+              <div id="partnerCalName" class="text-xs font-extrabold text-slate-900 truncate">💜 TimeTree 共用日曆</div>
+              <div id="partnerSyncStatus" class="text-xs text-slate-500" style="font-size: 0.6875rem;">讀取加密排程中...</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="fetchAndDecryptTimeTree(true)"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition"
+            style="background: #ffffff; border: 1px solid #d8b4fe; color: #7e22ce; cursor: pointer;"
+          >
+            🔄 重新同步
+          </button>
+        </div>
+
+        <!-- 尚未產生加密檔時的設定引導 -->
+        <div id="partnerSetupHint" class="hidden white-card rounded-2xl p-5 mb-6" style="border-color: #e9d5ff; background: #faf5ff;">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-2">🔐 尚未收到 TimeTree 加密同步資料</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-2">
+            請至 GitHub 專案的 <strong>Settings ➔ Secrets and variables ➔ Actions</strong> 新增以下兩組機密變數後，到 <strong>Actions ➔ Sync TimeTree Shared Calendar</strong> 點一下 <strong>Run workflow</strong>，約 30 秒後即可自動顯示另一半的行程：
+          </p>
+          <div class="text-xs font-mono bg-white rounded-xl p-3 border border-purple-200/80 text-slate-700 space-y-1">
+            <div>• <strong>TIMETREE_EMAIL</strong>（TimeTree 登入信箱）</div>
+            <div>• <strong>TIMETREE_PASSWORD</strong>（TimeTree 登入密碼）</div>
+          </div>
+        </div>
+
+        <!-- 另一半專屬月曆 (方案 A：紫色圓點 + 點日期展開明細) -->
+        <section id="partnerCalendarSection" class="white-card rounded-2xl p-4 sm:p-5 mb-7 relative">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-2">
+              <h2 id="partnerMonthTitle" class="text-base sm:text-lg font-bold text-slate-900 tracking-tight"></h2>
+              <button type="button" onclick="goToPartnerCurrentMonth()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium" style="border: none; cursor: pointer;">今天</button>
+              <span class="text-xs text-slate-400">（可左右滑動）</span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <button type="button" onclick="prevPartnerMonth()" class="p-2 rounded-xl text-slate-600" style="border: none; background: transparent; cursor: pointer;" title="上個月">
+                <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" onclick="nextPartnerMonth()" class="p-2 rounded-xl text-slate-600" style="border: none; background: transparent; cursor: pointer;" title="下個月">
+                <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 text-center text-xs font-semibold mb-2 py-1.5 bg-slate-50 rounded-xl text-slate-500">
+            <span class="text-rose-500 font-bold">日</span>
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span class="text-rose-500 font-bold">六</span>
+          </div>
+
+          <div id="partnerCalendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-xs"></div>
+
+          <!-- 方案 A：點擊日期立即展開當日行程明細卡 -->
+          <div id="partnerDayDetail" class="cal-day-detail hidden" style="background: #faf5ff; border-color: #e9d5ff;"></div>
+
+          <div class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-100 text-xs text-slate-500" style="font-size: 0.6875rem;">
+            <div class="flex items-center space-x-1.5">
+              <span class="rounded-full" style="width: 0.5rem; height: 0.5rem; background-color: #9333ea;"></span>
+              <span>另一半 / 共用行程</span>
+            </div>
+            <span style="color: #94a3b8;">點日期看當日完整內容</span>
+          </div>
+        </section>
+
+        <!-- 另一半未來行程倒數清單 -->
+        <section>
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">💜 近期行程倒數</h2>
+            <span id="partnerCountBadge" class="text-xs text-slate-400 font-medium"></span>
+          </div>
+
+          <div id="partnerEventsList" class="space-y-4"></div>
+
+          <div id="partnerEmptyState" class="hidden text-center py-14">
+            <p class="text-slate-500 text-sm font-medium">目前沒有未來的共用行程</p>
+          </div>
+        </section>
+      </div> <!-- End of partnerTabView -->
+
+      <!-- ==================== 分頁 3：拍攝案件收款管理 ==================== -->
       <div id="paymentsTabView" class="hidden">
         <!-- 財務總覽三卡片 -->
         <div class="pay-summary-grid">
@@ -1316,6 +1468,7 @@
       renderPortal();
       renderCalendar(currentCalYear, currentCalMonth);
       if (typeof renderPayments === "function") renderPayments();
+      if (typeof initPartnerTab === "function") initPartnerTab();
       setupCalendarGestures();
       startTimers();
       fetchLiveCalendarEvents();
@@ -1763,6 +1916,82 @@
       renderCalendar(currentCalYear, currentCalMonth);
     }
 
+    let selectedCalDateStr = null;
+
+    function getEventsOnDate(eventsArr, dateStr) {
+      return (eventsArr || []).filter(e => {
+        const start = new Date(e.startDate);
+        let end = new Date(e.endDate || e.startDate);
+        if (end.getHours() === 0 && end.getMinutes() === 0 && end.getSeconds() === 0 && end > start) {
+          end = new Date(end.getTime() - 1000);
+        }
+        const startStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+        const actualEndStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+        return dateStr >= startStr && dateStr <= actualEndStr;
+      });
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedCalDateStr = dateStr;
+      renderCalendar(currentCalYear, currentCalMonth);
+      renderCalendarDayDetail(dateStr);
+    }
+
+    function renderCalendarDayDetail(dateStr) {
+      const panel = document.getElementById("calendarDayDetail");
+      if (!panel) return;
+      if (!dateStr) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      const dayEvents = getEventsOnDate(EVENTS_DATA, dateStr);
+      const holidayName = HOLIDAYS[dateStr];
+      const parts = dateStr.split("-");
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      const dateTitle = `${parts[0]}/${parts[1]}/${parts[2]} (${weekdays[dt.getDay()]})`;
+
+      let html = `
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-900 font-mono">${dateTitle}</span>
+            ${holidayName ? `<span style="font-size: 0.6875rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 9999px; background: #ffe4e6; color: #e11d48;">${holidayName}</span>` : ''}
+          </div>
+          <button type="button" onclick="selectedCalDateStr=null; renderCalendar(currentCalYear, currentCalMonth); document.getElementById('calendarDayDetail').classList.add('hidden');" style="font-size: 0.75rem; color: #94a3b8; background: transparent; border: none; cursor: pointer;">收合 ✕</button>
+        </div>
+      `;
+
+      if (dayEvents.length === 0) {
+        html += `<div class="text-xs text-slate-400 py-1">這天沒有排定行程，自由安排 ✨</div>`;
+      } else {
+        html += `<div class="space-y-2">`;
+        dayEvents.forEach(ev => {
+          const isWork = ev.type === "work";
+          const rd = getRundownForEvent(ev);
+          const dotColor = isWork ? "#f43f5e" : "#0ea5e9";
+          html += `
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.85rem; padding: 0.7rem 0.85rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.65rem;">
+              <div style="min-width: 0; flex: 1;">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span style="width: 7px; height: 7px; border-radius: 9999px; background: ${dotColor}; flex-shrink: 0;"></span>
+                  <span class="text-xs font-bold text-slate-900 break-words">${ev.title}</span>
+                </div>
+                <div class="text-xs text-slate-500" style="font-size: 0.7rem;">${ev.dateString || ''}${ev.location ? ' ｜ 📍 ' + ev.location : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                ${rd ? `<button type="button" onclick="openRundownModal('${ev.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg" style="background: ${isWork ? '#fff1f2' : '#f0f9ff'}; color: ${isWork ? '#e11d48' : '#0284c7'}; border: 1px solid ${isWork ? '#fecdd3' : '#bae6fd'}; cursor: pointer;">詳細 ➔</button>` : `<button type="button" onclick="scrollToEvent('card-${ev.id}')" class="text-xs font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-600" style="border: none; cursor: pointer;">定位</button>`}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      panel.innerHTML = html;
+      panel.classList.remove("hidden");
+    }
+
     function renderCalendar(year, month, direction = null) {
       document.getElementById("calendarMonthTitle").textContent = `${year} 年 ${month + 1} 月`;
       const grid = document.getElementById("calendarGrid");
@@ -1794,30 +2023,21 @@
         fragment.appendChild(cell);
       }
 
-      // 2. 當月所有日期
+      // 2. 當月所有日期 (方案 A：手機圓點不擠字 + 電腦短字 + 點日期展開當日完整明細卡)
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayOfWeek = new Date(year, month, day).getDay();
         const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
         const isToday = (dateStr === todayStr);
+        const isSelected = (dateStr === selectedCalDateStr);
 
         const holidayName = HOLIDAYS[dateStr];
-
-        // 精準校正全天事件 exclusive 結束時間
-        const dayEvents = EVENTS_DATA.filter(e => {
-          const start = new Date(e.startDate);
-          let end = new Date(e.endDate || e.startDate);
-          if (end.getHours() === 0 && end.getMinutes() === 0 && end.getSeconds() === 0 && end > start) {
-            end = new Date(end.getTime() - 1000);
-          }
-          const startStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
-          const actualEndStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
-          return dateStr >= startStr && dateStr <= actualEndStr;
-        });
+        const dayEvents = getEventsOnDate(EVENTS_DATA, dateStr);
 
         const cell = document.createElement("div");
         const cellBg = isToday ? "bg-blue-50/80 border border-blue-300/80" : (dayEvents.length > 0 ? "bg-white border border-slate-200 shadow-sm" : "bg-white/60 border border-slate-100");
-        cell.className = `cal-cell p-1 sm:p-1.5 rounded-xl ${cellBg} flex flex-col justify-start items-center relative overflow-hidden`;
+        cell.className = `cal-cell cal-cell-selectable p-1 sm:p-1.5 rounded-xl ${cellBg} ${isSelected ? 'cal-cell-selected' : ''} flex flex-col justify-start items-center relative overflow-hidden`;
+        cell.onclick = () => selectCalendarDate(dateStr);
 
         let dateNumStyle = "font-size: 0.75rem; font-weight: 600;";
         let dateNumContent = day;
@@ -1838,11 +2058,20 @@
         }
 
         if (dayEvents.length > 0) {
+          // 手機版：極簡彩色圓點 (方案 A，乾淨清晰不爆格)
+          let dotsHtml = `<div class="cal-dots-mobile">`;
+          dayEvents.slice(0, 4).forEach(ev => {
+            const dotColor = ev.type === "work" ? "#f43f5e" : "#0ea5e9";
+            dotsHtml += `<span class="cal-dot-item" style="background-color: ${dotColor};"></span>`;
+          });
+          dotsHtml += `</div>`;
+          innerHTML += dotsHtml;
+
+          // 電腦寬螢幕：保留簡潔文字標籤
+          let labelsHtml = `<div class="cal-labels-desktop">`;
           dayEvents.forEach(ev => {
             const isWork = ev.type === "work";
             const badgeBg = isWork ? "background-color: #fff1f2; color: #be123c; border: 1px solid #fecdd3;" : "background-color: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd;";
-            
-            // 擷取具體時間前綴 (若非全天 00:00，確保日曆與卡片、詳細內容時間完全同步)
             let timePrefix = "";
             if (ev.startDate && ev.startDate.includes("T")) {
               const timePart = ev.startDate.split("T")[1];
@@ -1850,11 +2079,9 @@
                 timePrefix = timePart.substring(0, 5) + " ";
               }
             }
-
-            innerHTML += `
+            labelsHtml += `
               <div 
-                onclick="scrollToEvent('card-${ev.id}')"
-                style="margin-top: 3px; width: 100%; font-size: 0.5625rem; font-weight: 700; padding: 1px 3px; border-radius: 4px; ${badgeBg}; cursor: pointer;" 
+                style="margin-top: 3px; width: 100%; font-size: 0.5625rem; font-weight: 700; padding: 1px 3px; border-radius: 4px; ${badgeBg};" 
                 class="truncate"
                 title="${timePrefix}${ev.title} (${ev.location})"
               >
@@ -1862,6 +2089,8 @@
               </div>
             `;
           });
+          labelsHtml += `</div>`;
+          innerHTML += labelsHtml;
         }
 
         cell.innerHTML = innerHTML;
@@ -3191,6 +3420,10 @@
           span.style.fontSize = "0.75rem";
         }
       }
+
+      if (typeof updatePartnerCountdowns === "function") {
+        updatePartnerCountdowns(now);
+      }
     }
 
     // ==================== 拍攝案件收款管理分頁核心邏輯 ====================
@@ -3306,22 +3539,34 @@
 
     function switchMainTab(tab) {
       currentMainTab = tab;
-      const scheduleView = document.getElementById("scheduleTabView");
-      const paymentsView = document.getElementById("paymentsTabView");
-      const btnSchedule = document.getElementById("tabBtn-schedule");
-      const btnPayments = document.getElementById("tabBtn-payments");
+      const views = {
+        schedule: document.getElementById("scheduleTabView"),
+        partner: document.getElementById("partnerTabView"),
+        payments: document.getElementById("paymentsTabView")
+      };
+      const btns = {
+        schedule: document.getElementById("tabBtn-schedule"),
+        partner: document.getElementById("tabBtn-partner"),
+        payments: document.getElementById("tabBtn-payments")
+      };
+
+      Object.keys(views).forEach(k => {
+        if (views[k]) {
+          if (k === tab) views[k].classList.remove("hidden");
+          else views[k].classList.add("hidden");
+        }
+        if (btns[k]) {
+          if (k === tab) btns[k].classList.add("active");
+          else btns[k].classList.remove("active");
+        }
+      });
 
       if (tab === "payments") {
-        if (scheduleView) scheduleView.classList.add("hidden");
-        if (paymentsView) paymentsView.classList.remove("hidden");
-        if (btnSchedule) btnSchedule.classList.remove("active");
-        if (btnPayments) btnPayments.classList.add("active");
         renderPayments();
-      } else {
-        if (paymentsView) paymentsView.classList.add("hidden");
-        if (scheduleView) scheduleView.classList.remove("hidden");
-        if (btnPayments) btnPayments.classList.remove("active");
-        if (btnSchedule) btnSchedule.classList.add("active");
+      } else if (tab === "partner") {
+        renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+        renderPartnerList();
+        if (!partnerDataLoaded) fetchAndDecryptTimeTree(false);
       }
     }
 
@@ -3604,6 +3849,357 @@
       text += `——————————\n總費用：${formatCurrency(totalFee)}\n已實收：${formatCurrency(totalRec)}\n待收尾款：${formatCurrency(totalBal)}`;
       copyToClipboard(text, btnElem);
       showShareToast("已複製完整收款帳目 ✓");
+    }
+
+    // ==================== 💜 另一半（TimeTree 獨立加密共用日曆引擎） ====================
+    let PARTNER_EVENTS = [];
+    let partnerDataLoaded = false;
+    let partnerCalYear = new Date().getFullYear();
+    let partnerCalMonth = new Date().getMonth();
+    let selectedPartnerDateStr = null;
+    let cachedPartnerCountdownElements = {};
+
+    function initPartnerTab() {
+      setupPartnerCalendarGestures();
+      renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+      fetchAndDecryptTimeTree(false);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decryptTimeTreePayload(encObj, passphrase) {
+      const enc = new TextEncoder();
+      const salt = base64ToBytes(encObj.salt);
+      const iv = base64ToBytes(encObj.iv);
+      const ciphertext = base64ToBytes(encObj.data);
+      const iterations = encObj.iter || 100000;
+
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(passphrase),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        aesKey,
+        ciphertext
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function fetchAndDecryptTimeTree(showToast) {
+      const statusEl = document.getElementById("partnerSyncStatus");
+      const nameEl = document.getElementById("partnerCalName");
+      const hintEl = document.getElementById("partnerSetupHint");
+      const dotEl = document.getElementById("partnerSyncDot");
+      if (statusEl) statusEl.textContent = "同步加密資料中...";
+      if (dotEl) dotEl.style.backgroundColor = "#fbbf24";
+
+      try {
+        const res = await fetch(`./timetree.enc.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("NOT_FOUND");
+        const encObj = await res.json();
+        const decrypted = await decryptTimeTreePayload(encObj, "0310");
+
+        PARTNER_EVENTS = Array.isArray(decrypted.events) ? decrypted.events : [];
+        partnerDataLoaded = true;
+
+        if (hintEl) hintEl.classList.add("hidden");
+        if (nameEl) nameEl.textContent = `💜 ${decrypted.calendarName || "TimeTree 共用日曆"}`;
+        if (statusEl) statusEl.textContent = `上次同步：${decrypted.updatedAt || "剛剛"}（AES 加密保護）`;
+        if (dotEl) dotEl.style.backgroundColor = "#9333ea";
+
+        renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+        renderPartnerList();
+        if (showToast) showShareToast("💜 另一半行程已同步 ✓");
+      } catch (err) {
+        partnerDataLoaded = true;
+        PARTNER_EVENTS = [];
+        if (hintEl) hintEl.classList.remove("hidden");
+        if (statusEl) statusEl.textContent = "尚未偵測到加密同步檔（請完成下方 GitHub Secrets 設定）";
+        if (dotEl) dotEl.style.backgroundColor = "#cbd5e1";
+        renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+        renderPartnerList();
+      }
+    }
+
+    function prevPartnerMonth() {
+      partnerCalMonth--;
+      if (partnerCalMonth < 0) { partnerCalMonth = 11; partnerCalYear--; }
+      renderPartnerCalendar(partnerCalYear, partnerCalMonth, "prev");
+    }
+
+    function nextPartnerMonth() {
+      partnerCalMonth++;
+      if (partnerCalMonth > 11) { partnerCalMonth = 0; partnerCalYear++; }
+      renderPartnerCalendar(partnerCalYear, partnerCalMonth, "next");
+    }
+
+    function goToPartnerCurrentMonth() {
+      const now = new Date();
+      partnerCalYear = now.getFullYear();
+      partnerCalMonth = now.getMonth();
+      renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+    }
+
+    function selectPartnerDate(dateStr) {
+      selectedPartnerDateStr = dateStr;
+      renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+      renderPartnerDayDetail(dateStr);
+    }
+
+    function renderPartnerDayDetail(dateStr) {
+      const panel = document.getElementById("partnerDayDetail");
+      if (!panel) return;
+      if (!dateStr) { panel.classList.add("hidden"); return; }
+
+      const dayEvents = getEventsOnDate(PARTNER_EVENTS, dateStr);
+      const holidayName = HOLIDAYS[dateStr];
+      const parts = dateStr.split("-");
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      const dateTitle = `${parts[0]}/${parts[1]}/${parts[2]} (${weekdays[dt.getDay()]})`;
+
+      let html = `
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold font-mono" style="color: #581c87;">💜 ${dateTitle}</span>
+            ${holidayName ? `<span style="font-size: 0.6875rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 9999px; background: #ffe4e6; color: #e11d48;">${holidayName}</span>` : ''}
+          </div>
+          <button type="button" onclick="selectedPartnerDateStr=null; renderPartnerCalendar(partnerCalYear, partnerCalMonth); document.getElementById('partnerDayDetail').classList.add('hidden');" style="font-size: 0.75rem; color: #94a3b8; background: transparent; border: none; cursor: pointer;">收合 ✕</button>
+        </div>
+      `;
+
+      if (dayEvents.length === 0) {
+        html += `<div class="text-xs text-slate-400 py-1">這天沒有共用行程 ✨</div>`;
+      } else {
+        html += `<div class="space-y-2">`;
+        dayEvents.forEach(ev => {
+          html += `
+            <div style="background: #ffffff; border: 1px solid #e9d5ff; border-radius: 0.85rem; padding: 0.7rem 0.85rem;">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span style="width: 7px; height: 7px; border-radius: 9999px; background: #9333ea; flex-shrink: 0;"></span>
+                <span class="text-xs font-bold text-slate-900 break-words">${escapeHtml(ev.title)}</span>
+              </div>
+              <div class="text-xs text-slate-500" style="font-size: 0.7rem;">${escapeHtml(ev.dateString || '')}${ev.location ? ' ｜ 📍 ' + escapeHtml(ev.location) : ''}</div>
+              ${ev.note ? `<div class="text-xs text-slate-500 mt-1 pt-1 border-t border-slate-100 leading-relaxed" style="font-size: 0.7rem; white-space: pre-line;">${escapeHtml(ev.note)}</div>` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      panel.innerHTML = html;
+      panel.classList.remove("hidden");
+    }
+
+    function renderPartnerCalendar(year, month, direction = null) {
+      const titleEl = document.getElementById("partnerMonthTitle");
+      const grid = document.getElementById("partnerCalendarGrid");
+      if (!titleEl || !grid) return;
+
+      titleEl.textContent = `${year} 年 ${month + 1} 月`;
+      grid.innerHTML = "";
+
+      grid.classList.remove("slide-in-right", "slide-in-left");
+      if (direction === "next") { void grid.offsetWidth; grid.classList.add("slide-in-right"); }
+      else if (direction === "prev") { void grid.offsetWidth; grid.classList.add("slide-in-left"); }
+
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const firstDayOfWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+      const fragment = document.createDocumentFragment();
+
+      for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+        const cell = document.createElement("div");
+        cell.className = "cal-cell p-1 rounded-xl bg-slate-50/50 text-slate-300 flex flex-col justify-start items-center";
+        cell.innerHTML = `<span style="font-size: 0.6875rem; font-weight: 500;">${daysInPrevMonth - i}</span>`;
+        fragment.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayOfWeek = new Date(year, month, day).getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isToday = (dateStr === todayStr);
+        const isSelected = (dateStr === selectedPartnerDateStr);
+        const holidayName = HOLIDAYS[dateStr];
+        const dayEvents = getEventsOnDate(PARTNER_EVENTS, dateStr);
+
+        const cell = document.createElement("div");
+        const cellBg = isToday ? "bg-purple-50/80 border border-purple-300/80" : (dayEvents.length > 0 ? "bg-white border border-purple-200/80 shadow-sm" : "bg-white/60 border border-slate-100");
+        cell.className = `cal-cell cal-cell-selectable p-1 sm:p-1.5 rounded-xl ${cellBg} ${isSelected ? 'cal-cell-selected-purple' : ''} flex flex-col justify-start items-center relative overflow-hidden`;
+        cell.onclick = () => selectPartnerDate(dateStr);
+
+        let dateNumContent = `<span style="font-size: 0.75rem; font-weight: 600; color: ${(holidayName || isWeekend) ? '#e11d48' : '#1e293b'};">${day}</span>`;
+        if (isToday) {
+          dateNumContent = `<span style="display:inline-flex; width:1.25rem; height:1.25rem; border-radius:9999px; background-color:#9333ea; color:#fff; align-items:center; justify-content:center; font-weight:700;">${day}</span>`;
+        }
+
+        let innerHTML = dateNumContent;
+        if (holidayName) {
+          innerHTML += `<span style="font-size: 0.5625rem; font-weight: 700; color: #f43f5e; line-height: 1.1; margin-top: 2px;" class="truncate max-w-full">${holidayName}</span>`;
+        }
+
+        if (dayEvents.length > 0) {
+          let dotsHtml = `<div class="cal-dots-mobile">`;
+          dayEvents.slice(0, 4).forEach(() => {
+            dotsHtml += `<span class="cal-dot-item" style="background-color: #9333ea;"></span>`;
+          });
+          dotsHtml += `</div>`;
+          innerHTML += dotsHtml;
+
+          let labelsHtml = `<div class="cal-labels-desktop">`;
+          dayEvents.forEach(ev => {
+            labelsHtml += `
+              <div style="margin-top: 3px; width: 100%; font-size: 0.5625rem; font-weight: 700; padding: 1px 3px; border-radius: 4px; background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff;" class="truncate" title="${escapeHtml(ev.title)}">
+                ${escapeHtml(ev.title)}
+              </div>
+            `;
+          });
+          labelsHtml += `</div>`;
+          innerHTML += labelsHtml;
+        }
+
+        cell.innerHTML = innerHTML;
+        fragment.appendChild(cell);
+      }
+
+      const totalCells = firstDayOfWeek + daysInMonth;
+      const nextDays = (7 - (totalCells % 7)) % 7;
+      for (let day = 1; day <= nextDays; day++) {
+        const cell = document.createElement("div");
+        cell.className = "cal-cell p-1 rounded-xl bg-slate-50/50 text-slate-300 flex flex-col justify-start items-center";
+        cell.innerHTML = `<span style="font-size: 0.6875rem; font-weight: 500;">${day}</span>`;
+        fragment.appendChild(cell);
+      }
+
+      grid.appendChild(fragment);
+    }
+
+    function setupPartnerCalendarGestures() {
+      const section = document.getElementById("partnerCalendarSection");
+      if (!section || section.dataset.gestureBound) return;
+      section.dataset.gestureBound = "true";
+      let startX = 0, startY = 0, isSwiping = false;
+      section.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; isSwiping = true; }
+      }, { passive: true });
+      section.addEventListener("touchend", (e) => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) nextPartnerMonth(); else prevPartnerMonth();
+        }
+      }, { passive: true });
+    }
+
+    function renderPartnerList() {
+      const list = document.getElementById("partnerEventsList");
+      const empty = document.getElementById("partnerEmptyState");
+      const countBadge = document.getElementById("partnerCountBadge");
+      const tabBadge = document.getElementById("partnerTabBadge");
+      if (!list) return;
+
+      const now = new Date();
+      cachedPartnerCountdownElements = {};
+      const upcoming = PARTNER_EVENTS
+        .filter(e => new Date(e.endDate || e.startDate) >= now)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+      if (tabBadge) {
+        if (upcoming.length > 0) {
+          tabBadge.textContent = upcoming.length;
+          tabBadge.classList.remove("hidden");
+        } else {
+          tabBadge.classList.add("hidden");
+        }
+      }
+
+      list.innerHTML = "";
+      if (upcoming.length === 0) {
+        if (empty) empty.classList.remove("hidden");
+        if (countBadge) countBadge.textContent = "0 筆";
+        return;
+      }
+      if (empty) empty.classList.add("hidden");
+      if (countBadge) countBadge.textContent = `共 ${upcoming.length} 筆待辦`;
+
+      const fragment = document.createDocumentFragment();
+      upcoming.forEach(ev => {
+        const card = document.createElement("div");
+        card.className = "white-card rounded-2xl p-4 sm:p-5";
+        card.style.borderColor = "#f3e8ff";
+        const mapUrl = ev.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}` : "";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; background: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff;">💜 共用行程</span>
+                <span class="text-xs font-medium text-slate-500">${escapeHtml(ev.dateString || '')}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 leading-snug break-words">${escapeHtml(ev.title)}</h3>
+              ${ev.location ? `
+                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs text-slate-500">📍 ${escapeHtml(ev.location)}</span>
+                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="font-size: 0.7rem; font-weight: 600; color: #2563eb; background: #eff6ff; padding: 0.12rem 0.45rem; border-radius: 0.375rem; text-decoration: none;">導航</a>
+                </div>
+              ` : ''}
+              ${ev.note ? `<div class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100 leading-relaxed" style="white-space: pre-line;">${escapeHtml(ev.note)}</div>` : ''}
+            </div>
+            <div class="text-right flex-shrink-0">
+              <span class="text-xs font-medium text-slate-400 block" style="font-size: 0.6875rem;">剩餘倒數</span>
+              <span id="partner-cd-${ev.id}" class="text-base font-extrabold font-mono text-slate-900 block mt-0.5">計算中...</span>
+            </div>
+          </div>
+        `;
+        fragment.appendChild(card);
+      });
+      list.appendChild(fragment);
+
+      upcoming.forEach(ev => {
+        cachedPartnerCountdownElements[ev.id] = document.getElementById(`partner-cd-${ev.id}`);
+      });
+      updatePartnerCountdowns(now);
+    }
+
+    function updatePartnerCountdowns(now) {
+      for (let i = 0; i < PARTNER_EVENTS.length; i++) {
+        const ev = PARTNER_EVENTS[i];
+        const span = cachedPartnerCountdownElements[ev.id];
+        if (!span) continue;
+        const diff = new Date(ev.startDate) - now;
+        if (diff > 0) {
+          const days = Math.floor(diff / 86400000);
+          const hours = Math.floor((diff / 3600000) % 24);
+          const mins = Math.floor((diff / 60000) % 60);
+          const secs = Math.floor((diff / 1000) % 60);
+          span.innerHTML = `<span style="color:#9333ea; font-size:1.125rem;">${days}</span><span style="font-size:0.75rem; color:#94a3b8; font-family:-apple-system,sans-serif; margin:0 2px;">天</span> <span style="font-size:0.875rem; font-weight:600;">${hours < 10 ? '0' + hours : hours}:${mins < 10 ? '0' + mins : mins}:${secs < 10 ? '0' + secs : secs}</span>`;
+        } else {
+          span.textContent = "進行中 / 今日";
+          span.style.color = "#9333ea";
+          span.style.fontSize = "0.75rem";
+        }
+      }
     }
   </script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mrq-schedule-v43';
+const CACHE_NAME = 'mrq-schedule-v44';
 const ASSETS = [
   './',
   './index.html',
@@ -38,8 +38,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   
-  // Google Apps Script API 放行直接連線
-  if (event.request.url.includes('script.google.com')) {
+  // Google Apps Script API 與 TimeTree 加密檔放行直接連線（永遠拿最新版）
+  if (event.request.url.includes('script.google.com') || event.request.url.includes('timetree.enc.json')) {
     return;
   }
 
