@@ -893,28 +893,46 @@
             <span id="partnerSyncDot" class="inline-block rounded-full" style="width: 0.5rem; height: 0.5rem; background-color: #9333ea;"></span>
             <div class="min-w-0">
               <div id="partnerCalName" class="text-xs font-extrabold text-slate-900 truncate">💜 TimeTree 共用日曆</div>
-              <div id="partnerSyncStatus" class="text-xs text-slate-500" style="font-size: 0.6875rem;">讀取加密排程中...</div>
+              <div id="partnerSyncStatus" class="text-xs text-slate-500" style="font-size: 0.6875rem;">準備連線同步中...</div>
             </div>
           </div>
-          <button
-            type="button"
-            onclick="fetchAndDecryptTimeTree(true)"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition"
-            style="background: #ffffff; border: 1px solid #d8b4fe; color: #7e22ce; cursor: pointer;"
-          >
-            🔄 重新同步
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="promptSetTimeTreeGasUrl()"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm active:scale-95 transition"
+              style="background: #ffffff; border: 1px solid #e2e8f0; color: #64748b; cursor: pointer;"
+              title="設定 TimeTree Google Apps Script 同步網址"
+            >
+              ⚙️ 設定
+            </button>
+            <button
+              type="button"
+              onclick="fetchAndDecryptTimeTree(true)"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition"
+              style="background: #ffffff; border: 1px solid #d8b4fe; color: #7e22ce; cursor: pointer;"
+            >
+              🔄 立即同步
+            </button>
+          </div>
         </div>
 
-        <!-- 尚未產生加密檔時的設定引導 -->
+        <!-- 尚未設定 GAS 網址時的快速輸入引導 -->
         <div id="partnerSetupHint" class="hidden white-card rounded-2xl p-5 mb-6" style="border-color: #e9d5ff; background: #faf5ff;">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-2">🔐 尚未收到 TimeTree 加密同步資料</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-2">
-            請至 GitHub 專案的 <strong>Settings ➔ Secrets and variables ➔ Actions</strong> 新增以下兩組機密變數後，到 <strong>Actions ➔ Sync TimeTree Shared Calendar</strong> 點一下 <strong>Run workflow</strong>，約 30 秒後即可自動顯示另一半的行程：
+          <h3 class="text-sm font-extrabold text-slate-900 mb-2">🔗 尚未綁定 TimeTree 即時同步網址</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            請將部署好的 <strong>Google Apps Script 網頁應用程式網址（結尾為 /exec）</strong> 貼在下方並點擊「儲存並同步」，即可在手機上隨時按「🔄 立即同步」即時抓取另一半行程！
           </p>
-          <div class="text-xs font-mono bg-white rounded-xl p-3 border border-purple-200/80 text-slate-700 space-y-1">
-            <div>• <strong>TIMETREE_EMAIL</strong>（TimeTree 登入信箱）</div>
-            <div>• <strong>TIMETREE_PASSWORD</strong>（TimeTree 登入密碼）</div>
+          <div class="flex items-center gap-2">
+            <input type="url" id="ttGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="pay-input" style="font-size: 0.8125rem; padding: 0.55rem 0.75rem;">
+            <button
+              type="button"
+              onclick="saveTimeTreeGasUrlFromInput()"
+              class="px-4 py-2.5 rounded-xl text-white text-xs font-bold flex-shrink-0 shadow-sm active:scale-95 transition"
+              style="background-color: #7e22ce; border: none; cursor: pointer;"
+            >
+              儲存並同步
+            </button>
           </div>
         </div>
 
@@ -3851,7 +3869,9 @@
       showShareToast("已複製完整收款帳目 ✓");
     }
 
-    // ==================== 💜 另一半（TimeTree 獨立加密共用日曆引擎） ====================
+    // ==================== 💜 另一半（TimeTree 獨立即時同步日曆引擎） ====================
+    const TIMETREE_GAS_URL_KEY = "mrq_timetree_gas_url_v1";
+    const TIMETREE_CACHE_KEY = "mrq_timetree_cached_v1";
     let PARTNER_EVENTS = [];
     let partnerDataLoaded = false;
     let partnerCalYear = new Date().getFullYear();
@@ -3861,8 +3881,50 @@
 
     function initPartnerTab() {
       setupPartnerCalendarGestures();
+      // 先讀取本機快取達成秒開
+      try {
+        const cached = localStorage.getItem(TIMETREE_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && Array.isArray(parsed.events)) {
+            PARTNER_EVENTS = parsed.events;
+            const nameEl = document.getElementById("partnerCalName");
+            const statusEl = document.getElementById("partnerSyncStatus");
+            if (nameEl && parsed.calendarName) nameEl.textContent = `💜 ${parsed.calendarName}`;
+            if (statusEl && parsed.updatedAt) statusEl.textContent = `快取時間：${parsed.updatedAt}`;
+          }
+        }
+      } catch (_) {}
       renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+      renderPartnerList();
       fetchAndDecryptTimeTree(false);
+    }
+
+    function promptSetTimeTreeGasUrl() {
+      const current = localStorage.getItem(TIMETREE_GAS_URL_KEY) || "";
+      const url = prompt("請貼上您的 TimeTree Google Apps Script 網頁應用程式網址（結尾為 /exec）：", current);
+      if (url === null) return;
+      const trimmed = url.trim();
+      if (trimmed) {
+        localStorage.setItem(TIMETREE_GAS_URL_KEY, trimmed);
+        fetchAndDecryptTimeTree(true);
+      } else {
+        localStorage.removeItem(TIMETREE_GAS_URL_KEY);
+        showShareToast("已清除 TimeTree 同步網址");
+        fetchAndDecryptTimeTree(false);
+      }
+    }
+
+    function saveTimeTreeGasUrlFromInput() {
+      const input = document.getElementById("ttGasUrlInput");
+      if (!input) return;
+      const trimmed = input.value.trim();
+      if (!trimmed || !trimmed.startsWith("http")) {
+        showShareToast("請貼上正確的 Google Apps Script 網址");
+        return;
+      }
+      localStorage.setItem(TIMETREE_GAS_URL_KEY, trimmed);
+      fetchAndDecryptTimeTree(true);
     }
 
     function base64ToBytes(b64) {
@@ -3906,9 +3968,50 @@
       const nameEl = document.getElementById("partnerCalName");
       const hintEl = document.getElementById("partnerSetupHint");
       const dotEl = document.getElementById("partnerSyncDot");
-      if (statusEl) statusEl.textContent = "同步加密資料中...";
+      const gasUrl = localStorage.getItem(TIMETREE_GAS_URL_KEY) || "";
+
+      if (statusEl) statusEl.textContent = "即時同步 TimeTree 中...";
       if (dotEl) dotEl.style.backgroundColor = "#fbbf24";
 
+      // 優先路徑 1：直接透過 Google Apps Script 即時抓取（按按鈕 2 秒即完成！）
+      if (gasUrl) {
+        try {
+          const sep = gasUrl.includes("?") ? "&" : "?";
+          const reqUrl = `${gasUrl}${sep}key=0310&_t=${Date.now()}`;
+          const res = await fetch(reqUrl, { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.status === "success" && Array.isArray(data.events)) {
+            PARTNER_EVENTS = data.events;
+            partnerDataLoaded = true;
+            try {
+              localStorage.setItem(TIMETREE_CACHE_KEY, JSON.stringify({
+                calendarName: data.calendarName,
+                updatedAt: data.updatedAt,
+                events: data.events
+              }));
+            } catch (_) {}
+
+            if (hintEl) hintEl.classList.add("hidden");
+            if (nameEl) nameEl.textContent = `💜 ${data.calendarName || "TimeTree 共用日曆"}`;
+            if (statusEl) statusEl.textContent = `即時同步成功：${data.updatedAt || "剛剛"}`;
+            if (dotEl) dotEl.style.backgroundColor = "#9333ea";
+
+            renderPartnerCalendar(partnerCalYear, partnerCalMonth);
+            renderPartnerList();
+            if (showToast) showShareToast("💜 另一半行程已即時同步 ✓");
+            return;
+          } else {
+            throw new Error(data && data.message ? data.message : "GAS_ERROR");
+          }
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `同步失敗：${err.message || "請檢查 GAS 網址"}`;
+          if (dotEl) dotEl.style.backgroundColor = "#f43f5e";
+          if (showToast) showShareToast("同步失敗，請檢查 GAS 網址或權限");
+          return;
+        }
+      }
+
+      // 備援路徑 2：嘗試讀取靜態加密檔 timetree.enc.json
       try {
         const res = await fetch(`./timetree.enc.json?_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("NOT_FOUND");
@@ -3928,9 +4031,8 @@
         if (showToast) showShareToast("💜 另一半行程已同步 ✓");
       } catch (err) {
         partnerDataLoaded = true;
-        PARTNER_EVENTS = [];
         if (hintEl) hintEl.classList.remove("hidden");
-        if (statusEl) statusEl.textContent = "尚未偵測到加密同步檔（請完成下方 GitHub Secrets 設定）";
+        if (statusEl) statusEl.textContent = "請先貼上 Google Apps Script 同步網址";
         if (dotEl) dotEl.style.backgroundColor = "#cbd5e1";
         renderPartnerCalendar(partnerCalYear, partnerCalMonth);
         renderPartnerList();
