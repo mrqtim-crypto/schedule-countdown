@@ -3870,6 +3870,7 @@
     }
 
     // ==================== 💜 另一半（TimeTree 獨立即時同步日曆引擎） ====================
+    const DEFAULT_TIMETREE_GAS_URL = "https://script.google.com/macros/s/AKfycbx3Ek0VxbYnGaYN0NvSYvogRY0KBTiHf02nq1pwEYue74_VRlvtUk45MYg8CXElhRV_3Q/exec";
     const TIMETREE_GAS_URL_KEY = "mrq_timetree_gas_url_v1";
     const TIMETREE_CACHE_KEY = "mrq_timetree_cached_v1";
     let PARTNER_EVENTS = [];
@@ -3968,7 +3969,7 @@
       const nameEl = document.getElementById("partnerCalName");
       const hintEl = document.getElementById("partnerSetupHint");
       const dotEl = document.getElementById("partnerSyncDot");
-      const gasUrl = localStorage.getItem(TIMETREE_GAS_URL_KEY) || "";
+      const gasUrl = localStorage.getItem(TIMETREE_GAS_URL_KEY) || DEFAULT_TIMETREE_GAS_URL;
 
       if (statusEl) statusEl.textContent = "即時同步 TimeTree 中...";
       if (dotEl) dotEl.style.backgroundColor = "#fbbf24";
