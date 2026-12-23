@@ -3607,13 +3607,14 @@
     let currentPaymentSubTab = "upcoming";
     let isPaymentsUnlocked = false;
 
-    // 2026 年度已收款資料明細 (共 12 筆)
+    // 2026 年度已收款資料明細 (共 13 筆)
     const RECEIVED_2026_RECORDS = [
       { date: "2026/05/30", amount: 16800, category: "婚禮記錄" },
       { date: "2026/06/27", amount: 18800, category: "婚禮記錄" },
       { date: "2026/07/21", amount: 21300, category: "婚禮記錄" },
       { date: "2026/09/18", amount: 10000, category: "活動紀錄" },
       { date: "2026/10/03", amount: 16800, category: "婚禮記錄" },
+      { date: "2026/10/15", amount: 40000, category: "QD姊姊行銷設計費" },
       { date: "2026/11/01", amount: 16800, category: "婚禮記錄" },
       { date: "2026/11/08", amount: 16800, category: "婚禮記錄" },
       { date: "2026/11/29", amount: 18800, category: "婚禮記錄" },
@@ -3729,12 +3730,14 @@
       let total = 0;
       let sumWedding = 0, cntWedding = 0;
       let sumSpace = 0, cntSpace = 0;
+      let sumDesign = 0, cntDesign = 0;
       let sumEvent = 0, cntEvent = 0;
 
       sorted.forEach(r => {
         total += r.amount;
         if (r.category.includes("婚禮")) { sumWedding += r.amount; cntWedding++; }
         else if (r.category.includes("室內") || r.category.includes("空間")) { sumSpace += r.amount; cntSpace++; }
+        else if (r.category.includes("設計") || r.category.includes("行銷")) { sumDesign += r.amount; cntDesign++; }
         else { sumEvent += r.amount; cntEvent++; }
       });
 
@@ -3744,6 +3747,7 @@
         breakEl.innerHTML = `
           <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">🌸 婚禮 ${cntWedding} 筆 NT$${sumWedding.toLocaleString("zh-TW")}</span>
           <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">🏠 室內建築 ${cntSpace} 筆 NT$${sumSpace.toLocaleString("zh-TW")}</span>
+          ${cntDesign > 0 ? `<span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">🎨 行銷設計 ${cntDesign} 筆 NT$${sumDesign.toLocaleString("zh-TW")}</span>` : ''}
           <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">📸 活動餐會 ${cntEvent} 筆 NT$${sumEvent.toLocaleString("zh-TW")}</span>
         `;
       }
@@ -3751,10 +3755,13 @@
       listEl.innerHTML = sorted.map((r, idx) => {
         const isWedding = r.category.includes("婚禮");
         const isSpace = r.category.includes("室內") || r.category.includes("空間");
+        const isDesign = r.category.includes("設計") || r.category.includes("行銷");
         const badgeStyle = isWedding
           ? "background: #fff1f2; color: #be123c; border: 1px solid #fecdd3;"
-          : (isSpace ? "background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd;" : "background: #fefce8; color: #a16207; border: 1px solid #fef08a;");
-        const icon = isWedding ? "🌸" : (isSpace ? "🏠" : "📸");
+          : (isSpace
+            ? "background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd;"
+            : (isDesign ? "background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe;" : "background: #fefce8; color: #a16207; border: 1px solid #fef08a;"));
+        const icon = isWedding ? "🌸" : (isSpace ? "🏠" : (isDesign ? "🎨" : "📸"));
         return `
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; gap: 0.75rem; background: #ffffff;">
             <div class="flex items-center gap-2.5 min-w-0">
