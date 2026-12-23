@@ -1005,6 +1005,18 @@
 
       <!-- ==================== 分頁 3：拍攝案件收款管理 ==================== -->
       <div id="paymentsTabView" class="hidden">
+        <!-- 子頁籤切換：待收案件 / 2026 已收款明細 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; background: #ffffff; padding: 0.25rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+          <button id="paySubTab-upcoming" type="button" onclick="switchPaymentSubTab('upcoming')" class="main-tab-btn active" style="padding: 0.45rem 0.5rem; font-size: 0.8rem;">
+            <span>⏳</span><span>待收案件</span>
+          </button>
+          <button id="paySubTab-received2026" type="button" onclick="switchPaymentSubTab('received2026')" class="main-tab-btn" style="padding: 0.45rem 0.5rem; font-size: 0.8rem;">
+            <span>✅</span><span>2026 已收款明細</span>
+          </button>
+        </div>
+
+        <!-- 子頁 1：待收案件 -->
+        <div id="payUpcomingSection">
         <!-- 財務總覽三卡片 -->
         <div class="pay-summary-grid">
           <div class="pay-stat-card">
@@ -1063,6 +1075,36 @@
         <div id="paymentsEmptyState" class="hidden text-center py-14">
           <p class="text-slate-500 text-sm font-medium">此分類目前沒有收款紀錄，點擊右上方「＋ 新增案件」建立！</p>
         </div>
+        </div> <!-- End of payUpcomingSection -->
+
+        <!-- 子頁 2：2026 年度已收款資料明細 -->
+        <div id="payReceived2026Section" class="hidden">
+          <!-- 2026 年度已收總計卡片 -->
+          <div class="white-card rounded-2xl p-4 sm:p-5 mb-4" style="background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 70%); border-color: #a7f3d0;">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <div>
+                <div style="font-size: 0.7rem; font-weight: 700; color: #047857; letter-spacing: 0.04em;">2026 年度累計已收款總額</div>
+                <div id="received2026Total" class="font-mono" style="font-size: 1.5rem; font-weight: 900; color: #065f46; margin-top: 0.1rem;">NT$0</div>
+              </div>
+              <button
+                type="button"
+                onclick="copyReceived2026Summary(this)"
+                class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-xs font-bold shadow-sm active:scale-95 transition"
+                style="cursor: pointer;"
+              >
+                📋 複製 2026 明細
+              </button>
+            </div>
+            <div id="received2026Breakdown" class="flex items-center gap-2 flex-wrap text-xs" style="color: #065f46;"></div>
+          </div>
+
+          <!-- 2026 明細表頭與清單 -->
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">2026 已收款資料明細</h2>
+            <span id="received2026Count" class="text-xs text-slate-400 font-medium"></span>
+          </div>
+          <div id="received2026List" class="white-card rounded-2xl overflow-hidden divide-y divide-slate-100"></div>
+        </div> <!-- End of payReceived2026Section -->
       </div> <!-- End of paymentsTabView -->
 
     </main>
@@ -1184,6 +1226,47 @@
           <button type="submit" class="flex-1 py-3 rounded-xl text-white text-sm font-bold shadow-sm" style="background-color: #0f172a; border: none; cursor: pointer;">儲存案件</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== 案件收款專屬二次密碼驗證彈窗 (每次進入皆須輸入 0310) ==================== -->
+  <div id="paymentsPinModal" class="hidden" style="position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div onclick="closePaymentsPinModal()" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);"></div>
+    <div id="paymentsPinCard" class="white-card rounded-3xl p-7 w-full text-center relative" style="max-width: 21rem; z-index: 100; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);">
+      <div class="rounded-2xl flex items-center justify-center mx-auto mb-4" style="width: 3.25rem; height: 3.25rem; background: #0f172a; color: #ffffff;">
+        <svg style="width: 1.5rem; height: 1.5rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">案件收款隱私驗證</h3>
+      <p class="text-xs text-slate-500 mb-5">每次查看收款明細皆需輸入 4 位數密碼</p>
+
+      <div class="relative mb-4">
+        <input
+          type="password"
+          id="paymentsPinInput"
+          maxlength="4"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="••••"
+          style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; font-size: 16px;"
+        >
+        <div class="flex justify-center gap-3.5" style="pointer-events: none;">
+          <div id="payDot1" style="width: 0.9rem; height: 0.9rem; border-radius: 9999px; border: 2px solid #cbd5e1; transition: all 0.15s ease;"></div>
+          <div id="payDot2" style="width: 0.9rem; height: 0.9rem; border-radius: 9999px; border: 2px solid #cbd5e1; transition: all 0.15s ease;"></div>
+          <div id="payDot3" style="width: 0.9rem; height: 0.9rem; border-radius: 9999px; border: 2px solid #cbd5e1; transition: all 0.15s ease;"></div>
+          <div id="payDot4" style="width: 0.9rem; height: 0.9rem; border-radius: 9999px; border: 2px solid #cbd5e1; transition: all 0.15s ease;"></div>
+        </div>
+      </div>
+
+      <p id="paymentsPinError" class="text-xs font-bold text-rose-500 mb-4" style="opacity: 0; transition: opacity 0.15s ease;">密碼錯誤，請重新輸入</p>
+
+      <button
+        type="button"
+        onclick="closePaymentsPinModal()"
+        class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold"
+        style="border: none; cursor: pointer;"
+      >
+        取消返回
+      </button>
     </div>
   </div>
 
@@ -1528,6 +1611,10 @@
       if (liveAbortController) {
         try { liveAbortController.abort(); } catch (_) {}
         liveAbortController = null;
+      }
+      // 3. 離開畫面或鎖屏時自動重新上鎖「案件收款」，確保每次點進皆須重輸密碼 0310
+      if (typeof lockPaymentsSection === "function" && currentMainTab === "payments") {
+        lockPaymentsSection(true);
       }
     }
 
@@ -3517,6 +3604,186 @@
     const PAYMENTS_STORAGE_KEY = "mrq_payments_records_v4";
     let currentMainTab = "schedule";
     let currentPaymentFilter = "all";
+    let currentPaymentSubTab = "upcoming";
+    let isPaymentsUnlocked = false;
+
+    // 2026 年度已收款資料明細 (共 12 筆)
+    const RECEIVED_2026_RECORDS = [
+      { date: "2026/05/30", amount: 16800, category: "婚禮記錄" },
+      { date: "2026/06/27", amount: 18800, category: "婚禮記錄" },
+      { date: "2026/07/21", amount: 21300, category: "婚禮記錄" },
+      { date: "2026/09/18", amount: 10000, category: "活動紀錄" },
+      { date: "2026/10/03", amount: 16800, category: "婚禮記錄" },
+      { date: "2026/11/01", amount: 16800, category: "婚禮記錄" },
+      { date: "2026/11/08", amount: 16800, category: "婚禮記錄" },
+      { date: "2026/11/29", amount: 18800, category: "婚禮記錄" },
+      { date: "2026/12/19", amount: 5400,  category: "餐會紀錄" },
+      { date: "2026/12/20", amount: 20800, category: "婚禮記錄" },
+      { date: "2026/12/23", amount: 26000, category: "室內建築" },
+      { date: "2026/12/23", amount: 52000, category: "室內建築" }
+    ];
+
+    function lockPaymentsSection(switchBackToSchedule) {
+      isPaymentsUnlocked = false;
+      const paymentsView = document.getElementById("paymentsTabView");
+      if (paymentsView) paymentsView.classList.add("hidden");
+      if (switchBackToSchedule) {
+        switchMainTab("schedule");
+      }
+    }
+
+    function openPaymentsPinModal() {
+      const modal = document.getElementById("paymentsPinModal");
+      const input = document.getElementById("paymentsPinInput");
+      const err = document.getElementById("paymentsPinError");
+      if (!modal || !input) return;
+
+      input.value = "";
+      if (err) err.style.opacity = "0";
+      updatePaymentsPinDots(0);
+      modal.classList.remove("hidden");
+      setTimeout(() => { input.focus(); }, 60);
+
+      if (!input.dataset.bound) {
+        input.dataset.bound = "1";
+        input.addEventListener("input", async (e) => {
+          const val = e.target.value.replace(/\D/g, "").slice(0, 4);
+          e.target.value = val;
+          updatePaymentsPinDots(val.length);
+          if (val.length === 4) {
+            const hashed = await sha256(val);
+            if (hashed === AUTH_HASH) {
+              isPaymentsUnlocked = true;
+              modal.classList.add("hidden");
+              input.blur();
+              switchMainTab("payments");
+            } else {
+              const errEl = document.getElementById("paymentsPinError");
+              const cardEl = document.getElementById("paymentsPinCard");
+              if (errEl) errEl.style.opacity = "1";
+              if (cardEl) {
+                cardEl.classList.add("shake");
+                setTimeout(() => cardEl.classList.remove("shake"), 350);
+              }
+              input.value = "";
+              updatePaymentsPinDots(0);
+            }
+          }
+        });
+      }
+    }
+
+    function updatePaymentsPinDots(len) {
+      for (let i = 1; i <= 4; i++) {
+        const dot = document.getElementById(`payDot${i}`);
+        if (!dot) continue;
+        if (i <= len) {
+          dot.style.backgroundColor = "#0f172a";
+          dot.style.borderColor = "#0f172a";
+          dot.style.transform = "scale(1.15)";
+        } else {
+          dot.style.backgroundColor = "transparent";
+          dot.style.borderColor = "#cbd5e1";
+          dot.style.transform = "scale(1)";
+        }
+      }
+    }
+
+    function closePaymentsPinModal() {
+      const modal = document.getElementById("paymentsPinModal");
+      const input = document.getElementById("paymentsPinInput");
+      if (input) { input.value = ""; input.blur(); }
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function switchPaymentSubTab(subTab) {
+      currentPaymentSubTab = subTab;
+      const upSec = document.getElementById("payUpcomingSection");
+      const recSec = document.getElementById("payReceived2026Section");
+      const btnUp = document.getElementById("paySubTab-upcoming");
+      const btnRec = document.getElementById("paySubTab-received2026");
+
+      if (subTab === "received2026") {
+        if (upSec) upSec.classList.add("hidden");
+        if (recSec) recSec.classList.remove("hidden");
+        if (btnUp) btnUp.classList.remove("active");
+        if (btnRec) btnRec.classList.add("active");
+        renderReceived2026();
+      } else {
+        if (recSec) recSec.classList.add("hidden");
+        if (upSec) upSec.classList.remove("hidden");
+        if (btnRec) btnRec.classList.remove("active");
+        if (btnUp) btnUp.classList.add("active");
+        renderPayments();
+      }
+    }
+
+    function renderReceived2026() {
+      const listEl = document.getElementById("received2026List");
+      const totalEl = document.getElementById("received2026Total");
+      const countEl = document.getElementById("received2026Count");
+      const breakEl = document.getElementById("received2026Breakdown");
+      if (!listEl) return;
+
+      const sorted = [...RECEIVED_2026_RECORDS].sort((a, b) => a.date.localeCompare(b.date));
+      let total = 0;
+      let sumWedding = 0, cntWedding = 0;
+      let sumSpace = 0, cntSpace = 0;
+      let sumEvent = 0, cntEvent = 0;
+
+      sorted.forEach(r => {
+        total += r.amount;
+        if (r.category.includes("婚禮")) { sumWedding += r.amount; cntWedding++; }
+        else if (r.category.includes("室內") || r.category.includes("空間")) { sumSpace += r.amount; cntSpace++; }
+        else { sumEvent += r.amount; cntEvent++; }
+      });
+
+      if (totalEl) totalEl.textContent = "NT$" + total.toLocaleString("zh-TW");
+      if (countEl) countEl.textContent = `共 ${sorted.length} 筆`;
+      if (breakEl) {
+        breakEl.innerHTML = `
+          <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">🌸 婚禮 ${cntWedding} 筆 NT$${sumWedding.toLocaleString("zh-TW")}</span>
+          <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">🏠 室內建築 ${cntSpace} 筆 NT$${sumSpace.toLocaleString("zh-TW")}</span>
+          <span style="background: rgba(255,255,255,0.85); border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 700;">📸 活動餐會 ${cntEvent} 筆 NT$${sumEvent.toLocaleString("zh-TW")}</span>
+        `;
+      }
+
+      listEl.innerHTML = sorted.map((r, idx) => {
+        const isWedding = r.category.includes("婚禮");
+        const isSpace = r.category.includes("室內") || r.category.includes("空間");
+        const badgeStyle = isWedding
+          ? "background: #fff1f2; color: #be123c; border: 1px solid #fecdd3;"
+          : (isSpace ? "background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd;" : "background: #fefce8; color: #a16207; border: 1px solid #fef08a;");
+        const icon = isWedding ? "🌸" : (isSpace ? "🏠" : "📸");
+        return `
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; gap: 0.75rem; background: #ffffff;">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-xs font-bold text-slate-400" style="width: 1.2rem;">${String(idx + 1).padStart(2, "0")}</span>
+              <span class="font-mono text-xs sm:text-sm font-bold text-slate-700">${r.date}</span>
+              <span style="display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; white-space: nowrap; ${badgeStyle}">
+                <span>${icon}</span><span>${r.category}</span>
+              </span>
+            </div>
+            <div class="font-mono text-sm font-extrabold" style="color: #059669; white-space: nowrap;">
+              NT$${r.amount.toLocaleString("zh-TW")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyReceived2026Summary(btnElem) {
+      const sorted = [...RECEIVED_2026_RECORDS].sort((a, b) => a.date.localeCompare(b.date));
+      let total = 0;
+      let text = "【Mr.Q photography 2026 年度已收款明細】\n\n";
+      sorted.forEach((r, i) => {
+        total += r.amount;
+        text += `${String(i + 1).padStart(2, "0")}. ${r.date}｜${r.category}｜NT$${r.amount.toLocaleString("zh-TW")}\n`;
+      });
+      text += `\n——————————\n2026 累計已收（共 ${sorted.length} 筆）：NT$${total.toLocaleString("zh-TW")}`;
+      copyToClipboard(text, btnElem);
+      showShareToast("已複製 2026 已收款明細 ✓");
+    }
 
     const DEFAULT_PAYMENTS = [
       {
@@ -3625,6 +3892,16 @@
     }
 
     function switchMainTab(tab) {
+      // 每次點進「案件收款」都強制要求輸入密碼 0310
+      if (tab === "payments" && !isPaymentsUnlocked) {
+        openPaymentsPinModal();
+        return;
+      }
+      // 只要離開「案件收款」，立即自動重新上鎖，下次點進必須重新輸入密碼
+      if (tab !== "payments") {
+        isPaymentsUnlocked = false;
+      }
+
       currentMainTab = tab;
       const views = {
         schedule: document.getElementById("scheduleTabView"),
@@ -3649,7 +3926,8 @@
       });
 
       if (tab === "payments") {
-        renderPayments();
+        if (currentPaymentSubTab === "received2026") renderReceived2026();
+        else renderPayments();
       } else if (tab === "partner") {
         renderPartnerCalendar(partnerCalYear, partnerCalMonth);
         renderPartnerList();
