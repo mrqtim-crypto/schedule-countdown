@@ -1612,10 +1612,6 @@
         try { liveAbortController.abort(); } catch (_) {}
         liveAbortController = null;
       }
-      // 3. 離開畫面或鎖屏時自動重新上鎖「案件收款」，確保每次點進皆須重輸密碼 0310
-      if (typeof lockPaymentsSection === "function" && currentMainTab === "payments") {
-        lockPaymentsSection(true);
-      }
     }
 
     function resumeActivities() {
@@ -3900,16 +3896,6 @@
     }
 
     function switchMainTab(tab) {
-      // 每次點進「案件收款」都強制要求輸入密碼 0310
-      if (tab === "payments" && !isPaymentsUnlocked) {
-        openPaymentsPinModal();
-        return;
-      }
-      // 只要離開「案件收款」，立即自動重新上鎖，下次點進必須重新輸入密碼
-      if (tab !== "payments") {
-        isPaymentsUnlocked = false;
-      }
-
       currentMainTab = tab;
       const views = {
         schedule: document.getElementById("scheduleTabView"),
